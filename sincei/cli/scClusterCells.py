@@ -322,7 +322,7 @@ def main(
         if method is DimRed.PCA:
             depth_correction = "lognormalize"
         if method is DimRed.glmPCA:
-            from sincei.tools.GLMPCA import DEPTH_CORRECTION_FAMILIES  # noqa: PLC0415
+            from sincei.tools.GLMPCA import DEPTH_CORRECTION_FAMILIES
 
             if glmpca_family in DEPTH_CORRECTION_FAMILIES["offset"]:
                 depth_correction = "offset"
@@ -365,8 +365,9 @@ def main(
         matrix = adata
         if method is DimRed.PCA:
             if depth_correction == "lognormalize":
-                sc.pp.normalize_total(matrix, target_sum=1e4)
-                sc.pp.log1p(matrix)
+                # return normalized but keep original counts in-place
+                X = sc.pp.normalize_total(adata, target_sum=1e4, inplace=False)["X"]
+                matrix = ad.AnnData(sc.pp.log1p(X))
             sc.pp.pca(matrix, n_comps=n_prin_comps)
             adata.obsm[reduction] = matrix.obsm["X_pca"]
             adata.varm["PCs"] = matrix.varm["PCs"]
