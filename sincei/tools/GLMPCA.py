@@ -470,6 +470,9 @@ class GLMPCA:
         # fit() estimates nuisance parameters on a copy, so refits start clean
         self._family_template = self.exponential_family = family
         self.weights_layer = weights_layer
+        if weights_layer is not None and whiten and center_scores:
+            msg = "center_scores=True with whiten=True is not supported with weights_layer."
+            raise ValueError(msg)
         if weights_layer is not None and (
             family.family_name not in WEIGHTED_FAMILIES or depth_correction is not None
         ):
