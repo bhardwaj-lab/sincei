@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy
 import os
 import time
+from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Any, Literal
@@ -749,9 +750,12 @@ class GLMPCA:
         full: bool = False,
         batches: list[_Batch] | None = None,
     ) -> float:
-        """scale * NLL over rows ``idx`` (or over prepared ``batches`` of them), piece by
-        piece on n_jobs threads; with ``backward`` the gradients of the pieces are
-        summed in order into V.grad and mu.grad."""
+        """
+        scale * NLL over rows ``idx`` (or over prepared ``batches`` of them), piece by
+        piece on ``n_jobs`` threads. With ``backward`` (training) the gradients of the
+        pieces are summed in order into V.grad and mu.grad, holding at most ``n_jobs`` 
+        pieces of gradients in memory at once.
+        """
 
         def one(item):
             b = item if isinstance(item, _Batch) else data.batch(item, cols=cols)
@@ -761,17 +765,31 @@ class GLMPCA:
             ) if backward else None
 
         items = batches if batches is not None else self._pieces(data, idx)
+        total, grads = 0.0, None
+
+        def add(res):
+            nonlocal total, grads
+            c, g = res
+            total += c
+            if g is not None:  # summed in submission order, as soon as a piece is done
+                grads = list(g) if grads is None else [a.add_(b) for a, b in zip(grads, g)]
+
         if self.n_jobs > 1 and len(items) > 1:
             with ThreadPoolExecutor(self.n_jobs) as pool:
-                out = list(pool.map(one, items))
+                pending = deque()
+                for it in items:
+                    pending.append(pool.submit(one, it))
+                    if len(pending) > self.n_jobs:  # live gradients = ~n_jobs pieces
+                        add(pending.popleft().result())
+                while pending:
+                    add(pending.popleft().result())
         else:
-            out = [one(it) for it in items]
+            for it in items:
+                add(one(it))
         if backward:
-            for t, g in zip(
-                (V, mu), (sum(o[1][k] for o in out) for k in range(2)), strict=False
-            ):
+            for t, g in zip((V, mu), grads, strict=True):
                 t.grad = g if t.grad is None else t.grad + g
-        return sum(o[0] for o in out)
+        return total
 
     def _torch_threads(self) -> int:
         """With n_jobs workers, each runs torch single-threaded; returns the old count."""
