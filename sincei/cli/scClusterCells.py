@@ -24,18 +24,8 @@ from sincei.tools.ExponentialFamily import GLMFamily
 from sincei.tools.GLMPCA import GLMPCA
 from sincei.tools.TopicModels import LDA, LSA
 from sincei.utils import depth_components
+
 DEPTH_CORRELATION_CUTOFF = 0.8
-
-def x_nbytes(path: str) -> int:
-    "Check in-memory size of X from metadata."
-    with h5py.File(path, "r") as f:
-        X = f["X"]
-        if isinstance(X, h5py.Dataset):
-            return X.size * X.dtype.itemsize
-        return sum(
-            X[k].size * X[k].dtype.itemsize for k in ("data", "indices", "indptr")
-        )
-
 
 from ._common_args import (
     CM_PER_INCH,
@@ -51,6 +41,18 @@ from ._common_args import (
 )
 from ._parsers import validate_anndata
 
+
+def x_nbytes(path: str) -> int:
+    "Check in-memory size of X from metadata."
+    with h5py.File(path, "r") as f:
+        X = f["X"]
+        if isinstance(X, h5py.Dataset):
+            return X.size * X.dtype.itemsize
+        return sum(
+            X[k].size * X[k].dtype.itemsize for k in ("data", "indices", "indptr")
+        )
+
+
 DESCRIPTION = (
     "Cluster cells from a cell-by-feature matrix.\n\n"
     "``scClusterCells`` performs dimensionality reduction, Leiden clustering and "
@@ -61,7 +63,7 @@ DESCRIPTION = (
     "1. glmPCA: generalized PCA, with an exponential family distribution. "
     "(choose based on assay-type).\n"
     "2. topic models : LSA (Latent Schemantic Analysis), LDA(Latent Dirichlet Allocation) "
-    'Cell and region-level loadings obtained from the methods are stored in '
+    "Cell and region-level loadings obtained from the methods are stored in "
     '``obsm["X_<method>"]`` and ``varm["X_<method>"]``, with the method name '
     'in lowercase (for example ``obsm["X_glmpca"]``). If the input AnnData object '
     "already contains a reduction of the requested method, the existing reduction"
@@ -69,7 +71,6 @@ DESCRIPTION = (
     "With ``--logNormalize``, the counts of every cell are scaled to a total of 10,000 "
     "and log1p-transformed before the reduction. The counts in the output file are not "
     "changed.\n\n"
-
 )
 
 
@@ -313,7 +314,9 @@ def main(
     adata = validate_anndata(ad.read_h5ad(input, backed="r" if backed else None), input)
 
     # handle depth correction
-    depth_correction = depth_correction.lower() if depth_correction is not None else None
+    depth_correction = (
+        depth_correction.lower() if depth_correction is not None else None
+    )
     if depth_correction == "none":
         depth_correction = None
     if depth_correction == "auto":

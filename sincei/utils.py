@@ -120,9 +120,10 @@ def chromosome_to_numeric(chroms: Iterable[str]) -> dict[str, int]:
 
     return mapping
 
-def depth_components(scores: np.ndarray,
-                    depth: np.ndarray,
-                    depth_cor_cutoff = 0.8) -> np.ndarray:
+
+def depth_components(
+    scores: np.ndarray, depth: np.ndarray, depth_cor_cutoff=0.8
+) -> np.ndarray:
     """Whether to keep every component, with one extra component to drop.
 
     The component whose scores correlate the most with `depth` is dropped if its

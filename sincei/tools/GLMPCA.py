@@ -753,7 +753,7 @@ class GLMPCA:
         """
         scale * NLL over rows ``idx`` (or over prepared ``batches`` of them), piece by
         piece on ``n_jobs`` threads. With ``backward`` (training) the gradients of the
-        pieces are summed in order into V.grad and mu.grad, holding at most ``n_jobs`` 
+        pieces are summed in order into V.grad and mu.grad, holding at most ``n_jobs``
         pieces of gradients in memory at once.
         """
 
@@ -772,7 +772,9 @@ class GLMPCA:
             c, g = res
             total += c
             if g is not None:  # summed in submission order, as soon as a piece is done
-                grads = list(g) if grads is None else [a.add_(b) for a, b in zip(grads, g)]
+                grads = (
+                    list(g) if grads is None else [a.add_(b) for a, b in zip(grads, g)]
+                )
 
         if self.n_jobs > 1 and len(items) > 1:
             with ThreadPoolExecutor(self.n_jobs) as pool:
