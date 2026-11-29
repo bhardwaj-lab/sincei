@@ -257,7 +257,7 @@ class _Data:
             U = U + torch.sparse.mm(b.delta, V)
             nz = torch.sparse_coo_tensor(
                 b.delta.indices(),
-                torch.ones_like(b.delta.values()),
+                (b.delta.values() != 0).to(V.dtype),
                 b.delta.shape,
                 is_coalesced=True,
             )
