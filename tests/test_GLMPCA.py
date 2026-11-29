@@ -22,7 +22,7 @@ from scipy import sparse
 from scipy.linalg import subspace_angles
 
 from sincei.tools.ExponentialFamily import GLMFamily, Poisson
-from sincei.tools.GLMPCA import GLMPCA
+from sincei.tools.GLMPCA import DEPTH_CORRECTION_FAMILIES, GLMPCA
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -148,17 +148,38 @@ def test_anndata_input_is_fitted_with_cells_in_rows(
     )
 
 
-@pytest.mark.parametrize("family", list(GLMFamily))
-def test_sparse_and_dense_input_give_the_same_scores(family: GLMFamily) -> None:
+@pytest.mark.parametrize(
+    ("family", "depth_correction"),
+    [(family, None) for family in GLMFamily]
+    + [
+        (family, "offset")
+        for family in GLMFamily
+        if family.value in DEPTH_CORRECTION_FAMILIES["offset"]
+    ],
+)
+def test_sparse_and_dense_input_give_the_same_scores(
+    family: GLMFamily, depth_correction: str | None
+) -> None:
     X = sample(family) * (torch.rand(N_CELLS, N_FEATURES) > 0.5)
-    model = GLMPCA(N_PC, family=family, max_iter=2, batch_size=16, seed=0)
+    Xs = sparse.csr_matrix(X.numpy())
+    if depth_correction == "offset":
+        # entries with theta == theta0 must not be shifted by the offset in either path:
+        # values clamped to min_val by invert_g, and zeros stored in the CSR
+        Xs.data[::4] = 1e-6
+        Xs.data[1::4] = 0
+        X = torch.from_numpy(Xs.toarray())
+    model = GLMPCA(
+        N_PC,
+        family=family,
+        max_iter=2,
+        batch_size=16,
+        seed=0,
+        depth_correction=depth_correction,
+    )
     model.fit(X)
 
     torch.testing.assert_close(
-        model.transform(sparse.csr_matrix(X.numpy())),
-        model.transform(X),
-        rtol=1e-4,
-        atol=1e-4,
+        model.transform(Xs), model.transform(X), rtol=1e-4, atol=1e-4
     )
 
 
