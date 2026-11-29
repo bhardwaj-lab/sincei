@@ -23,8 +23,8 @@ import typer
 from sincei.tools.ExponentialFamily import GLMFamily
 from sincei.tools.GLMPCA import GLMPCA
 from sincei.tools.TopicModels import LDA, LSA
-from sincei.utils import DEPTH_CORRELATION_CUTOFF, depth_components
-
+from sincei.utils import depth_components
+DEPTH_CORRELATION_CUTOFF = 0.8
 
 def x_nbytes(path: str) -> int:
     "Check in-memory size of X from metadata."
@@ -394,7 +394,7 @@ def main(
             assert lsa._singular_values is not None
             if depth_correction == "drop":
                 depth = np.asarray(adata.X.sum(axis=1), dtype=np.float32).ravel()
-                keep = depth_components(scores, depth)
+                keep = depth_components(scores, depth, DEPTH_CORRELATION_CUTOFF)
             else:
                 keep = slice(None)
             adata.obsm[reduction] = scores[:, keep]
