@@ -82,7 +82,7 @@ class ExponentialFamily:
     ) -> None:
         self.family_params = {**self.default_params, **(family_params or {}), **kwargs}
 
-    # ---- likelihood -------------------------------------------------------------
+    # ---- probability distribution-------------------------------------------------------------
     def torch_distribution(self, theta: torch.Tensor) -> td.Distribution:
         raise NotImplementedError
 
