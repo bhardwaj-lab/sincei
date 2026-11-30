@@ -77,15 +77,21 @@
         fill: #d7c8e1;
       }
 
-      .st18 {
-        fill: #9da4ac;
-      }
-
-      .st19 {
-        fill: #fee2b9;
+      .st17, .st18, .st19 {
+        stroke: #3b4a5a;
+        stroke-dasharray: 4 3;
+        stroke-width: 1.5px;
       }
 
       .st20 {
+        fill: #9da4ac;
+      }
+
+      .st21 {
+        fill: #fee2b9;
+      }
+
+      .st22 {
         fill: #f2f9f9;
       }
 
@@ -106,31 +112,31 @@
         fill: #161616;
       }
 
-      .st21 {
+      .st23 {
         fill: #f8fbfb;
       }
 
-      .st22 {
+      .st24 {
         fill: #fee5c0;
       }
 
-      .st23 {
+      .st25 {
         fill: #57aeac;
       }
 
-      .st24 {
+      .st26 {
         fill: #fff1dd;
       }
 
-      .st25 {
+      .st27 {
         fill: #3b4a5a;
       }
 
-      .st26 {
+      .st28 {
         fill: #f4f9f9;
       }
 
-      .st27 {
+      .st29 {
         fill: #f1f8f8;
       }
 
@@ -138,35 +144,23 @@
         font-family: MesloLGMNFM-Regular, 'MesloLGM Nerd Font Mono';
       }
 
-      .st28 {
+      .st30 {
         fill: #ced2d6;
       }
 
-      .st29 {
-        stroke: #3b4a5a;
-        stroke-dasharray: 4 3;
-        stroke-width: 1.5px;
-      }
-
-      .st29, .st14 {
+      .st18, .st14 {
         fill: none;
       }
 
-      .st36 {
-        stroke: #3b4a5a;
-        stroke-dasharray: 4 3;
-        stroke-width: 1.5px;
-      }
-
-      .st30 {
+      .st31 {
         fill: #f2f2f2;
       }
 
-      .st31 {
+      .st32 {
         fill: #ebf5f5;
       }
 
-      .st32 {
+      .st33 {
         fill: #fedba8;
       }
 
@@ -174,65 +168,95 @@
         stroke-width: 2.5px;
       }
 
-      .st33 {
-        fill: #eff7f7;
-      }
-
       .st34 {
-        fill: #b79bc9;
+        fill: #eff7f7;
       }
 
       .st35 {
         fill: #a6d4d3;
       }
+
+      .st19 {
+        fill: #b79bc9;
+      }
     </style>
   </defs>
-  <rect class="st9" width="939" height="373" rx="9.7" ry="9.7"/>
+  <rect class="st9" x="-2.8" y=".9" width="939" height="311.5" rx="8.9" ry="8.9"/>
   <g>
     <g class="st5">
-      <text class="st7" transform="translate(24 36)"><tspan x="0" y="0">Count matrix</tspan></text>
+      <g class="st5">
+        <text class="st7" transform="translate(24 36)"><tspan x="0" y="0">Count matrix</tspan></text>
+      </g>
     </g>
     <g class="st5">
-      <text class="st4" transform="translate(24 56)"><tspan x="0" y="0">binned .h5ad from</tspan></text>
+      <g class="st5">
+        <text class="st4" transform="translate(24 56)"><tspan x="0" y="0">binned .h5ad from</tspan></text>
+      </g>
     </g>
     <g class="st5">
-      <text class="st4" transform="translate(24 72)"><tspan x="0" y="0">scCountReads bins</tspan></text>
+      <g class="st5">
+        <text class="st4" transform="translate(24 72)"><tspan x="0" y="0">scCountReads bins</tspan></text>
+      </g>
     </g>
     <g class="st5">
-      <text class="st7" transform="translate(204 36)"><tspan x="0" y="0">Bin cooccurrence</tspan></text>
+      <g class="st5">
+        <text class="st7" transform="translate(204 36)"><tspan x="0" y="0">Bin cooccurrence</tspan></text>
+      </g>
     </g>
     <g class="st5">
-      <text class="st4" transform="translate(204 56)"><tspan x="0" y="0">binarized, in signal blocks</tspan></text>
+      <g class="st5">
+        <text class="st4" transform="translate(204 56)"><tspan x="0" y="0">binarized, in signal blocks</tspan></text>
+      </g>
     </g>
     <g class="st5">
-      <text class="st4" transform="translate(204 72)"><tspan x="0" y="0">--minCellPct · --slack</tspan></text>
+      <g class="st5">
+        <text class="st4" transform="translate(204 72)"><tspan x="0" y="0">--minCellPct · --slack</tspan></text>
+      </g>
     </g>
     <g class="st5">
-      <text class="st7" transform="translate(384 36)"><tspan x="0" y="0">Normalize</tspan></text>
+      <g class="st5">
+        <text class="st7" transform="translate(384 36)"><tspan x="0" y="0">Normalize</tspan></text>
+      </g>
     </g>
     <g class="st5">
-      <text class="st4" transform="translate(384 56)"><tspan x="0" y="0">divide by the geometric mean</tspan></text>
+      <g class="st5">
+        <text class="st4" transform="translate(384 56)"><tspan x="0" y="0">divide by the geometric mean</tspan></text>
+      </g>
     </g>
     <g class="st5">
-      <text class="st4" transform="translate(384 72)"><tspan x="0" y="0">of total counts in each bin</tspan></text>
+      <g class="st5">
+        <text class="st4" transform="translate(384 72)"><tspan x="0" y="0">of total counts in each bin</tspan></text>
+      </g>
     </g>
     <g class="st5">
-      <text class="st7" transform="translate(564 36)"><tspan x="0" y="0">Segmentation</tspan></text>
+      <g class="st5">
+        <text class="st7" transform="translate(564 36)"><tspan x="0" y="0">Segmentation</tspan></text>
+      </g>
     </g>
     <g class="st5">
-      <text class="st4" transform="translate(564 56)"><tspan x="0" y="0">change point detection</tspan></text>
+      <g class="st5">
+        <text class="st4" transform="translate(564 56)"><tspan x="0" y="0">change point detection</tspan></text>
+      </g>
     </g>
     <g class="st5">
-      <text class="st4" transform="translate(564 72)"><tspan x="0" y="0">PELT with cosine kernel</tspan></text>
+      <g class="st5">
+        <text class="st4" transform="translate(564 72)"><tspan x="0" y="0">PELT with cosine kernel</tspan></text>
+      </g>
     </g>
     <g class="st5">
-      <text class="st7" transform="translate(744 36)"><tspan x="0" y="0">BED output</tspan></text>
+      <g class="st5">
+        <text class="st7" transform="translate(744 36)"><tspan x="0" y="0">BED output</tspan></text>
+      </g>
     </g>
     <g class="st5">
-      <text class="st4" transform="translate(744 56)"><tspan x="0" y="0">one row per segment</tspan></text>
+      <g class="st5">
+        <text class="st4" transform="translate(744 56)"><tspan x="0" y="0">one row per segment</tspan></text>
+      </g>
     </g>
     <g class="st5">
-      <text class="st4" transform="translate(744 72)"><tspan x="0" y="0">--outFile</tspan></text>
+      <g class="st5">
+        <text class="st4" transform="translate(744 72)"><tspan x="0" y="0">--outFile</tspan></text>
+      </g>
     </g>
     <g>
       <line class="st14" x1="178" y1="164" x2="186" y2="164"/>
@@ -243,124 +267,126 @@
       <path class="st12" d="M550,164l-8,4.8v-9.6l8,4.8Z"/>
       <line class="st14" x1="711" y1="164" x2="719" y2="164"/>
       <path class="st12" d="M727,164l-8,4.8v-9.6l8,4.8Z"/>
-      <rect class="st28" x="30" y="114" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st30" x="43" y="114" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st18" x="56" y="114" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st30" x="69" y="114" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st30" x="82" y="114" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st30" x="30" y="114" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st31" x="43" y="114" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st20" x="56" y="114" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st31" x="69" y="114" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st31" x="82" y="114" width="11" height="11" rx="2" ry="2"/>
       <rect class="st16" x="95" y="114" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st30" x="108" y="114" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st28" x="121" y="114" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st31" x="108" y="114" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st30" x="121" y="114" width="11" height="11" rx="2" ry="2"/>
       <rect class="st16" x="134" y="114" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st30" x="147" y="114" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st31" x="147" y="114" width="11" height="11" rx="2" ry="2"/>
       <rect class="st16" x="30" y="127" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st30" x="43" y="127" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st30" x="56" y="127" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st30" x="69" y="127" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st18" x="82" y="127" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st18" x="95" y="127" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st30" x="108" y="127" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st30" x="121" y="127" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st30" x="134" y="127" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st31" x="43" y="127" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st31" x="56" y="127" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st31" x="69" y="127" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st20" x="82" y="127" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st20" x="95" y="127" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st31" x="108" y="127" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st31" x="121" y="127" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st31" x="134" y="127" width="11" height="11" rx="2" ry="2"/>
       <rect class="st16" x="147" y="127" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st18" x="30" y="140" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st30" x="43" y="140" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st20" x="30" y="140" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st31" x="43" y="140" width="11" height="11" rx="2" ry="2"/>
       <rect class="st16" x="56" y="140" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st30" x="69" y="140" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st30" x="82" y="140" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st31" x="69" y="140" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st31" x="82" y="140" width="11" height="11" rx="2" ry="2"/>
       <rect class="st16" x="95" y="140" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st30" x="108" y="140" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st31" x="108" y="140" width="11" height="11" rx="2" ry="2"/>
       <rect class="st16" x="121" y="140" width="11" height="11" rx="2" ry="2"/>
       <rect class="st16" x="134" y="140" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st18" x="147" y="140" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st30" x="30" y="153" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st30" x="43" y="153" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st30" x="56" y="153" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st20" x="147" y="140" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st31" x="30" y="153" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st31" x="43" y="153" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st31" x="56" y="153" width="11" height="11" rx="2" ry="2"/>
       <rect class="st16" x="69" y="153" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st30" x="82" y="153" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st28" x="95" y="153" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st18" x="108" y="153" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st30" x="121" y="153" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st31" x="82" y="153" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st30" x="95" y="153" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st20" x="108" y="153" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st31" x="121" y="153" width="11" height="11" rx="2" ry="2"/>
       <rect class="st16" x="134" y="153" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st30" x="147" y="153" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st31" x="147" y="153" width="11" height="11" rx="2" ry="2"/>
       <rect class="st16" x="30" y="166" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st28" x="43" y="166" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st30" x="43" y="166" width="11" height="11" rx="2" ry="2"/>
       <rect class="st16" x="56" y="166" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st30" x="69" y="166" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st30" x="82" y="166" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st31" x="69" y="166" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st31" x="82" y="166" width="11" height="11" rx="2" ry="2"/>
       <rect class="st16" x="95" y="166" width="11" height="11" rx="2" ry="2"/>
       <rect class="st16" x="108" y="166" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st30" x="121" y="166" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st28" x="134" y="166" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st30" x="147" y="166" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st31" x="121" y="166" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st30" x="134" y="166" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st31" x="147" y="166" width="11" height="11" rx="2" ry="2"/>
       <rect class="st16" x="30" y="179" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st30" x="43" y="179" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st31" x="43" y="179" width="11" height="11" rx="2" ry="2"/>
       <rect class="st16" x="56" y="179" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st30" x="69" y="179" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st31" x="69" y="179" width="11" height="11" rx="2" ry="2"/>
       <rect class="st16" x="82" y="179" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st30" x="95" y="179" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st18" x="108" y="179" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st31" x="95" y="179" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st20" x="108" y="179" width="11" height="11" rx="2" ry="2"/>
       <rect class="st16" x="121" y="179" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st18" x="134" y="179" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st28" x="147" y="179" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st18" x="30" y="192" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st20" x="134" y="179" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st30" x="147" y="179" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st20" x="30" y="192" width="11" height="11" rx="2" ry="2"/>
       <rect class="st16" x="43" y="192" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st18" x="56" y="192" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st28" x="69" y="192" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st28" x="82" y="192" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st30" x="95" y="192" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st30" x="108" y="192" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st30" x="121" y="192" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st30" x="134" y="192" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st20" x="56" y="192" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st30" x="69" y="192" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st30" x="82" y="192" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st31" x="95" y="192" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st31" x="108" y="192" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st31" x="121" y="192" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st31" x="134" y="192" width="11" height="11" rx="2" ry="2"/>
       <rect class="st16" x="147" y="192" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st28" x="30" y="205" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st30" x="30" y="205" width="11" height="11" rx="2" ry="2"/>
       <rect class="st16" x="43" y="205" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st18" x="56" y="205" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st28" x="69" y="205" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st18" x="82" y="205" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st28" x="95" y="205" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st20" x="56" y="205" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st30" x="69" y="205" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st20" x="82" y="205" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st30" x="95" y="205" width="11" height="11" rx="2" ry="2"/>
       <rect class="st16" x="108" y="205" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st30" x="121" y="205" width="11" height="11" rx="2" ry="2"/>
-      <rect class="st30" x="134" y="205" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st31" x="121" y="205" width="11" height="11" rx="2" ry="2"/>
+      <rect class="st31" x="134" y="205" width="11" height="11" rx="2" ry="2"/>
       <rect class="st16" x="147" y="205" width="11" height="11" rx="2" ry="2"/>
       <g class="st5">
-        <text class="st4" transform="translate(30 254)"><tspan x="0" y="0">cells × bins</tspan></text>
+        <g class="st5">
+          <text class="st4" transform="translate(30 254)"><tspan x="0" y="0">cells × bins</tspan></text>
+        </g>
       </g>
       <rect class="st15" x="214" y="104" width="10" height="10"/>
-      <rect class="st23" x="224" y="104" width="10" height="10"/>
+      <rect class="st25" x="224" y="104" width="10" height="10"/>
       <rect class="st13" x="234" y="104" width="10" height="10"/>
       <rect class="st35" x="244" y="104" width="10" height="10"/>
       <rect class="st35" x="254" y="104" width="10" height="10"/>
       <rect class="st9" x="264" y="104" width="10" height="10"/>
-      <rect class="st20" x="274" y="104" width="10" height="10"/>
-      <rect class="st26" x="284" y="104" width="10" height="10"/>
+      <rect class="st22" x="274" y="104" width="10" height="10"/>
+      <rect class="st28" x="284" y="104" width="10" height="10"/>
       <rect class="st0" x="294" y="104" width="10" height="10"/>
       <rect class="st9" x="304" y="104" width="10" height="10"/>
       <rect class="st11" x="314" y="104" width="10" height="10"/>
-      <rect class="st21" x="324" y="104" width="10" height="10"/>
+      <rect class="st23" x="324" y="104" width="10" height="10"/>
       <rect class="st10" x="334" y="104" width="10" height="10"/>
-      <rect class="st23" x="214" y="114" width="10" height="10"/>
+      <rect class="st25" x="214" y="114" width="10" height="10"/>
       <rect class="st15" x="224" y="114" width="10" height="10"/>
-      <rect class="st23" x="234" y="114" width="10" height="10"/>
+      <rect class="st25" x="234" y="114" width="10" height="10"/>
       <rect class="st35" x="244" y="114" width="10" height="10"/>
       <rect class="st35" x="254" y="114" width="10" height="10"/>
       <rect class="st9" x="264" y="114" width="10" height="10"/>
-      <rect class="st27" x="274" y="114" width="10" height="10"/>
-      <rect class="st20" x="284" y="114" width="10" height="10"/>
-      <rect class="st26" x="294" y="114" width="10" height="10"/>
+      <rect class="st29" x="274" y="114" width="10" height="10"/>
+      <rect class="st22" x="284" y="114" width="10" height="10"/>
+      <rect class="st28" x="294" y="114" width="10" height="10"/>
       <rect class="st9" x="304" y="114" width="10" height="10"/>
       <rect class="st1" x="314" y="114" width="10" height="10"/>
       <rect class="st11" x="324" y="114" width="10" height="10"/>
-      <rect class="st21" x="334" y="114" width="10" height="10"/>
+      <rect class="st23" x="334" y="114" width="10" height="10"/>
       <rect class="st13" x="214" y="124" width="10" height="10"/>
-      <rect class="st23" x="224" y="124" width="10" height="10"/>
+      <rect class="st25" x="224" y="124" width="10" height="10"/>
       <rect class="st15" x="234" y="124" width="10" height="10"/>
       <rect class="st35" x="244" y="124" width="10" height="10"/>
       <rect class="st35" x="254" y="124" width="10" height="10"/>
       <rect class="st9" x="264" y="124" width="10" height="10"/>
-      <rect class="st33" x="274" y="124" width="10" height="10"/>
-      <rect class="st27" x="284" y="124" width="10" height="10"/>
-      <rect class="st20" x="294" y="124" width="10" height="10"/>
+      <rect class="st34" x="274" y="124" width="10" height="10"/>
+      <rect class="st29" x="284" y="124" width="10" height="10"/>
+      <rect class="st22" x="294" y="124" width="10" height="10"/>
       <rect class="st9" x="304" y="124" width="10" height="10"/>
       <rect class="st0" x="314" y="124" width="10" height="10"/>
       <rect class="st1" x="324" y="124" width="10" height="10"/>
@@ -369,27 +395,27 @@
       <rect class="st35" x="224" y="134" width="10" height="10"/>
       <rect class="st35" x="234" y="134" width="10" height="10"/>
       <rect class="st15" x="244" y="134" width="10" height="10"/>
-      <rect class="st23" x="254" y="134" width="10" height="10"/>
+      <rect class="st25" x="254" y="134" width="10" height="10"/>
       <rect class="st9" x="264" y="134" width="10" height="10"/>
       <rect class="st2" x="274" y="134" width="10" height="10"/>
-      <rect class="st33" x="284" y="134" width="10" height="10"/>
-      <rect class="st27" x="294" y="134" width="10" height="10"/>
+      <rect class="st34" x="284" y="134" width="10" height="10"/>
+      <rect class="st29" x="294" y="134" width="10" height="10"/>
       <rect class="st9" x="304" y="134" width="10" height="10"/>
-      <rect class="st26" x="314" y="134" width="10" height="10"/>
+      <rect class="st28" x="314" y="134" width="10" height="10"/>
       <rect class="st0" x="324" y="134" width="10" height="10"/>
       <rect class="st1" x="334" y="134" width="10" height="10"/>
       <rect class="st35" x="214" y="144" width="10" height="10"/>
       <rect class="st35" x="224" y="144" width="10" height="10"/>
       <rect class="st35" x="234" y="144" width="10" height="10"/>
-      <rect class="st23" x="244" y="144" width="10" height="10"/>
+      <rect class="st25" x="244" y="144" width="10" height="10"/>
       <rect class="st15" x="254" y="144" width="10" height="10"/>
       <rect class="st9" x="264" y="144" width="10" height="10"/>
-      <rect class="st31" x="274" y="144" width="10" height="10"/>
+      <rect class="st32" x="274" y="144" width="10" height="10"/>
       <rect class="st2" x="284" y="144" width="10" height="10"/>
-      <rect class="st33" x="294" y="144" width="10" height="10"/>
+      <rect class="st34" x="294" y="144" width="10" height="10"/>
       <rect class="st9" x="304" y="144" width="10" height="10"/>
-      <rect class="st20" x="314" y="144" width="10" height="10"/>
-      <rect class="st26" x="324" y="144" width="10" height="10"/>
+      <rect class="st22" x="314" y="144" width="10" height="10"/>
+      <rect class="st28" x="324" y="144" width="10" height="10"/>
       <rect class="st0" x="334" y="144" width="10" height="10"/>
       <rect class="st9" x="214" y="154" width="10" height="10"/>
       <rect class="st9" x="224" y="154" width="10" height="10"/>
@@ -404,45 +430,45 @@
       <rect class="st9" x="314" y="154" width="10" height="10"/>
       <rect class="st9" x="324" y="154" width="10" height="10"/>
       <rect class="st9" x="334" y="154" width="10" height="10"/>
-      <rect class="st20" x="214" y="164" width="10" height="10"/>
-      <rect class="st27" x="224" y="164" width="10" height="10"/>
-      <rect class="st33" x="234" y="164" width="10" height="10"/>
+      <rect class="st22" x="214" y="164" width="10" height="10"/>
+      <rect class="st29" x="224" y="164" width="10" height="10"/>
+      <rect class="st34" x="234" y="164" width="10" height="10"/>
       <rect class="st2" x="244" y="164" width="10" height="10"/>
-      <rect class="st31" x="254" y="164" width="10" height="10"/>
+      <rect class="st32" x="254" y="164" width="10" height="10"/>
       <rect class="st9" x="264" y="164" width="10" height="10"/>
       <rect class="st15" x="274" y="164" width="10" height="10"/>
-      <rect class="st23" x="284" y="164" width="10" height="10"/>
+      <rect class="st25" x="284" y="164" width="10" height="10"/>
       <rect class="st13" x="294" y="164" width="10" height="10"/>
       <rect class="st9" x="304" y="164" width="10" height="10"/>
-      <rect class="st33" x="314" y="164" width="10" height="10"/>
-      <rect class="st27" x="324" y="164" width="10" height="10"/>
-      <rect class="st20" x="334" y="164" width="10" height="10"/>
-      <rect class="st26" x="214" y="174" width="10" height="10"/>
-      <rect class="st20" x="224" y="174" width="10" height="10"/>
-      <rect class="st27" x="234" y="174" width="10" height="10"/>
-      <rect class="st33" x="244" y="174" width="10" height="10"/>
+      <rect class="st34" x="314" y="164" width="10" height="10"/>
+      <rect class="st29" x="324" y="164" width="10" height="10"/>
+      <rect class="st22" x="334" y="164" width="10" height="10"/>
+      <rect class="st28" x="214" y="174" width="10" height="10"/>
+      <rect class="st22" x="224" y="174" width="10" height="10"/>
+      <rect class="st29" x="234" y="174" width="10" height="10"/>
+      <rect class="st34" x="244" y="174" width="10" height="10"/>
       <rect class="st2" x="254" y="174" width="10" height="10"/>
       <rect class="st9" x="264" y="174" width="10" height="10"/>
-      <rect class="st23" x="274" y="174" width="10" height="10"/>
+      <rect class="st25" x="274" y="174" width="10" height="10"/>
       <rect class="st15" x="284" y="174" width="10" height="10"/>
-      <rect class="st23" x="294" y="174" width="10" height="10"/>
+      <rect class="st25" x="294" y="174" width="10" height="10"/>
       <rect class="st9" x="304" y="174" width="10" height="10"/>
       <rect class="st2" x="314" y="174" width="10" height="10"/>
-      <rect class="st33" x="324" y="174" width="10" height="10"/>
-      <rect class="st27" x="334" y="174" width="10" height="10"/>
+      <rect class="st34" x="324" y="174" width="10" height="10"/>
+      <rect class="st29" x="334" y="174" width="10" height="10"/>
       <rect class="st0" x="214" y="184" width="10" height="10"/>
-      <rect class="st26" x="224" y="184" width="10" height="10"/>
-      <rect class="st20" x="234" y="184" width="10" height="10"/>
-      <rect class="st27" x="244" y="184" width="10" height="10"/>
-      <rect class="st33" x="254" y="184" width="10" height="10"/>
+      <rect class="st28" x="224" y="184" width="10" height="10"/>
+      <rect class="st22" x="234" y="184" width="10" height="10"/>
+      <rect class="st29" x="244" y="184" width="10" height="10"/>
+      <rect class="st34" x="254" y="184" width="10" height="10"/>
       <rect class="st9" x="264" y="184" width="10" height="10"/>
       <rect class="st13" x="274" y="184" width="10" height="10"/>
-      <rect class="st23" x="284" y="184" width="10" height="10"/>
+      <rect class="st25" x="284" y="184" width="10" height="10"/>
       <rect class="st15" x="294" y="184" width="10" height="10"/>
       <rect class="st9" x="304" y="184" width="10" height="10"/>
-      <rect class="st31" x="314" y="184" width="10" height="10"/>
+      <rect class="st32" x="314" y="184" width="10" height="10"/>
       <rect class="st2" x="324" y="184" width="10" height="10"/>
-      <rect class="st33" x="334" y="184" width="10" height="10"/>
+      <rect class="st34" x="334" y="184" width="10" height="10"/>
       <rect class="st9" x="214" y="194" width="10" height="10"/>
       <rect class="st9" x="224" y="194" width="10" height="10"/>
       <rect class="st9" x="234" y="194" width="10" height="10"/>
@@ -459,50 +485,52 @@
       <rect class="st11" x="214" y="204" width="10" height="10"/>
       <rect class="st1" x="224" y="204" width="10" height="10"/>
       <rect class="st0" x="234" y="204" width="10" height="10"/>
-      <rect class="st26" x="244" y="204" width="10" height="10"/>
-      <rect class="st20" x="254" y="204" width="10" height="10"/>
+      <rect class="st28" x="244" y="204" width="10" height="10"/>
+      <rect class="st22" x="254" y="204" width="10" height="10"/>
       <rect class="st9" x="264" y="204" width="10" height="10"/>
-      <rect class="st33" x="274" y="204" width="10" height="10"/>
+      <rect class="st34" x="274" y="204" width="10" height="10"/>
       <rect class="st2" x="284" y="204" width="10" height="10"/>
-      <rect class="st31" x="294" y="204" width="10" height="10"/>
+      <rect class="st32" x="294" y="204" width="10" height="10"/>
       <rect class="st9" x="304" y="204" width="10" height="10"/>
       <rect class="st15" x="314" y="204" width="10" height="10"/>
-      <rect class="st23" x="324" y="204" width="10" height="10"/>
+      <rect class="st25" x="324" y="204" width="10" height="10"/>
       <rect class="st13" x="334" y="204" width="10" height="10"/>
-      <rect class="st21" x="214" y="214" width="10" height="10"/>
+      <rect class="st23" x="214" y="214" width="10" height="10"/>
       <rect class="st11" x="224" y="214" width="10" height="10"/>
       <rect class="st1" x="234" y="214" width="10" height="10"/>
       <rect class="st0" x="244" y="214" width="10" height="10"/>
-      <rect class="st26" x="254" y="214" width="10" height="10"/>
+      <rect class="st28" x="254" y="214" width="10" height="10"/>
       <rect class="st9" x="264" y="214" width="10" height="10"/>
-      <rect class="st27" x="274" y="214" width="10" height="10"/>
-      <rect class="st33" x="284" y="214" width="10" height="10"/>
+      <rect class="st29" x="274" y="214" width="10" height="10"/>
+      <rect class="st34" x="284" y="214" width="10" height="10"/>
       <rect class="st2" x="294" y="214" width="10" height="10"/>
       <rect class="st9" x="304" y="214" width="10" height="10"/>
-      <rect class="st23" x="314" y="214" width="10" height="10"/>
+      <rect class="st25" x="314" y="214" width="10" height="10"/>
       <rect class="st15" x="324" y="214" width="10" height="10"/>
-      <rect class="st23" x="334" y="214" width="10" height="10"/>
+      <rect class="st25" x="334" y="214" width="10" height="10"/>
       <rect class="st10" x="214" y="224" width="10" height="10"/>
-      <rect class="st21" x="224" y="224" width="10" height="10"/>
+      <rect class="st23" x="224" y="224" width="10" height="10"/>
       <rect class="st11" x="234" y="224" width="10" height="10"/>
       <rect class="st1" x="244" y="224" width="10" height="10"/>
       <rect class="st0" x="254" y="224" width="10" height="10"/>
       <rect class="st9" x="264" y="224" width="10" height="10"/>
-      <rect class="st20" x="274" y="224" width="10" height="10"/>
-      <rect class="st27" x="284" y="224" width="10" height="10"/>
-      <rect class="st33" x="294" y="224" width="10" height="10"/>
+      <rect class="st22" x="274" y="224" width="10" height="10"/>
+      <rect class="st29" x="284" y="224" width="10" height="10"/>
+      <rect class="st34" x="294" y="224" width="10" height="10"/>
       <rect class="st9" x="304" y="224" width="10" height="10"/>
       <rect class="st13" x="314" y="224" width="10" height="10"/>
-      <rect class="st23" x="324" y="224" width="10" height="10"/>
+      <rect class="st25" x="324" y="224" width="10" height="10"/>
       <rect class="st15" x="334" y="224" width="10" height="10"/>
       <g class="st5">
-        <text class="st4" transform="translate(214 254)"><tspan x="0" y="0">bins × bins</tspan></text>
+        <g class="st5">
+          <text class="st4" transform="translate(214 254)"><tspan x="0" y="0">bins × bins</tspan></text>
+        </g>
       </g>
-      <rect class="st32" x="394" y="104" width="10" height="10"/>
-      <rect class="st19" x="404" y="104" width="10" height="10"/>
-      <rect class="st22" x="414" y="104" width="10" height="10"/>
-      <rect class="st24" x="424" y="104" width="10" height="10"/>
-      <rect class="st24" x="434" y="104" width="10" height="10"/>
+      <rect class="st33" x="394" y="104" width="10" height="10"/>
+      <rect class="st21" x="404" y="104" width="10" height="10"/>
+      <rect class="st24" x="414" y="104" width="10" height="10"/>
+      <rect class="st26" x="424" y="104" width="10" height="10"/>
+      <rect class="st26" x="434" y="104" width="10" height="10"/>
       <rect class="st9" x="444" y="104" width="10" height="10"/>
       <rect class="st9" x="454" y="104" width="10" height="10"/>
       <rect class="st9" x="464" y="104" width="10" height="10"/>
@@ -511,11 +539,11 @@
       <rect class="st9" x="494" y="104" width="10" height="10"/>
       <rect class="st9" x="504" y="104" width="10" height="10"/>
       <rect class="st9" x="514" y="104" width="10" height="10"/>
-      <rect class="st19" x="394" y="114" width="10" height="10"/>
-      <rect class="st32" x="404" y="114" width="10" height="10"/>
-      <rect class="st19" x="414" y="114" width="10" height="10"/>
-      <rect class="st24" x="424" y="114" width="10" height="10"/>
-      <rect class="st24" x="434" y="114" width="10" height="10"/>
+      <rect class="st21" x="394" y="114" width="10" height="10"/>
+      <rect class="st33" x="404" y="114" width="10" height="10"/>
+      <rect class="st21" x="414" y="114" width="10" height="10"/>
+      <rect class="st26" x="424" y="114" width="10" height="10"/>
+      <rect class="st26" x="434" y="114" width="10" height="10"/>
       <rect class="st9" x="444" y="114" width="10" height="10"/>
       <rect class="st9" x="454" y="114" width="10" height="10"/>
       <rect class="st9" x="464" y="114" width="10" height="10"/>
@@ -524,11 +552,11 @@
       <rect class="st9" x="494" y="114" width="10" height="10"/>
       <rect class="st9" x="504" y="114" width="10" height="10"/>
       <rect class="st9" x="514" y="114" width="10" height="10"/>
-      <rect class="st22" x="394" y="124" width="10" height="10"/>
-      <rect class="st19" x="404" y="124" width="10" height="10"/>
-      <rect class="st32" x="414" y="124" width="10" height="10"/>
-      <rect class="st24" x="424" y="124" width="10" height="10"/>
-      <rect class="st24" x="434" y="124" width="10" height="10"/>
+      <rect class="st24" x="394" y="124" width="10" height="10"/>
+      <rect class="st21" x="404" y="124" width="10" height="10"/>
+      <rect class="st33" x="414" y="124" width="10" height="10"/>
+      <rect class="st26" x="424" y="124" width="10" height="10"/>
+      <rect class="st26" x="434" y="124" width="10" height="10"/>
       <rect class="st9" x="444" y="124" width="10" height="10"/>
       <rect class="st9" x="454" y="124" width="10" height="10"/>
       <rect class="st9" x="464" y="124" width="10" height="10"/>
@@ -537,11 +565,11 @@
       <rect class="st9" x="494" y="124" width="10" height="10"/>
       <rect class="st9" x="504" y="124" width="10" height="10"/>
       <rect class="st9" x="514" y="124" width="10" height="10"/>
-      <rect class="st24" x="394" y="134" width="10" height="10"/>
-      <rect class="st24" x="404" y="134" width="10" height="10"/>
-      <rect class="st24" x="414" y="134" width="10" height="10"/>
-      <rect class="st32" x="424" y="134" width="10" height="10"/>
-      <rect class="st19" x="434" y="134" width="10" height="10"/>
+      <rect class="st26" x="394" y="134" width="10" height="10"/>
+      <rect class="st26" x="404" y="134" width="10" height="10"/>
+      <rect class="st26" x="414" y="134" width="10" height="10"/>
+      <rect class="st33" x="424" y="134" width="10" height="10"/>
+      <rect class="st21" x="434" y="134" width="10" height="10"/>
       <rect class="st9" x="444" y="134" width="10" height="10"/>
       <rect class="st9" x="454" y="134" width="10" height="10"/>
       <rect class="st9" x="464" y="134" width="10" height="10"/>
@@ -550,11 +578,11 @@
       <rect class="st9" x="494" y="134" width="10" height="10"/>
       <rect class="st9" x="504" y="134" width="10" height="10"/>
       <rect class="st9" x="514" y="134" width="10" height="10"/>
-      <rect class="st24" x="394" y="144" width="10" height="10"/>
-      <rect class="st24" x="404" y="144" width="10" height="10"/>
-      <rect class="st24" x="414" y="144" width="10" height="10"/>
-      <rect class="st19" x="424" y="144" width="10" height="10"/>
-      <rect class="st32" x="434" y="144" width="10" height="10"/>
+      <rect class="st26" x="394" y="144" width="10" height="10"/>
+      <rect class="st26" x="404" y="144" width="10" height="10"/>
+      <rect class="st26" x="414" y="144" width="10" height="10"/>
+      <rect class="st21" x="424" y="144" width="10" height="10"/>
+      <rect class="st33" x="434" y="144" width="10" height="10"/>
       <rect class="st9" x="444" y="144" width="10" height="10"/>
       <rect class="st9" x="454" y="144" width="10" height="10"/>
       <rect class="st9" x="464" y="144" width="10" height="10"/>
@@ -582,9 +610,9 @@
       <rect class="st9" x="424" y="164" width="10" height="10"/>
       <rect class="st9" x="434" y="164" width="10" height="10"/>
       <rect class="st9" x="444" y="164" width="10" height="10"/>
-      <rect class="st32" x="454" y="164" width="10" height="10"/>
-      <rect class="st19" x="464" y="164" width="10" height="10"/>
-      <rect class="st22" x="474" y="164" width="10" height="10"/>
+      <rect class="st33" x="454" y="164" width="10" height="10"/>
+      <rect class="st21" x="464" y="164" width="10" height="10"/>
+      <rect class="st24" x="474" y="164" width="10" height="10"/>
       <rect class="st9" x="484" y="164" width="10" height="10"/>
       <rect class="st9" x="494" y="164" width="10" height="10"/>
       <rect class="st9" x="504" y="164" width="10" height="10"/>
@@ -595,9 +623,9 @@
       <rect class="st9" x="424" y="174" width="10" height="10"/>
       <rect class="st9" x="434" y="174" width="10" height="10"/>
       <rect class="st9" x="444" y="174" width="10" height="10"/>
-      <rect class="st19" x="454" y="174" width="10" height="10"/>
-      <rect class="st32" x="464" y="174" width="10" height="10"/>
-      <rect class="st19" x="474" y="174" width="10" height="10"/>
+      <rect class="st21" x="454" y="174" width="10" height="10"/>
+      <rect class="st33" x="464" y="174" width="10" height="10"/>
+      <rect class="st21" x="474" y="174" width="10" height="10"/>
       <rect class="st9" x="484" y="174" width="10" height="10"/>
       <rect class="st9" x="494" y="174" width="10" height="10"/>
       <rect class="st9" x="504" y="174" width="10" height="10"/>
@@ -608,9 +636,9 @@
       <rect class="st9" x="424" y="184" width="10" height="10"/>
       <rect class="st9" x="434" y="184" width="10" height="10"/>
       <rect class="st9" x="444" y="184" width="10" height="10"/>
-      <rect class="st22" x="454" y="184" width="10" height="10"/>
-      <rect class="st19" x="464" y="184" width="10" height="10"/>
-      <rect class="st32" x="474" y="184" width="10" height="10"/>
+      <rect class="st24" x="454" y="184" width="10" height="10"/>
+      <rect class="st21" x="464" y="184" width="10" height="10"/>
+      <rect class="st33" x="474" y="184" width="10" height="10"/>
       <rect class="st9" x="484" y="184" width="10" height="10"/>
       <rect class="st9" x="494" y="184" width="10" height="10"/>
       <rect class="st9" x="504" y="184" width="10" height="10"/>
@@ -638,9 +666,9 @@
       <rect class="st9" x="464" y="204" width="10" height="10"/>
       <rect class="st9" x="474" y="204" width="10" height="10"/>
       <rect class="st9" x="484" y="204" width="10" height="10"/>
-      <rect class="st32" x="494" y="204" width="10" height="10"/>
-      <rect class="st19" x="504" y="204" width="10" height="10"/>
-      <rect class="st22" x="514" y="204" width="10" height="10"/>
+      <rect class="st33" x="494" y="204" width="10" height="10"/>
+      <rect class="st21" x="504" y="204" width="10" height="10"/>
+      <rect class="st24" x="514" y="204" width="10" height="10"/>
       <rect class="st9" x="394" y="214" width="10" height="10"/>
       <rect class="st9" x="404" y="214" width="10" height="10"/>
       <rect class="st9" x="414" y="214" width="10" height="10"/>
@@ -651,9 +679,9 @@
       <rect class="st9" x="464" y="214" width="10" height="10"/>
       <rect class="st9" x="474" y="214" width="10" height="10"/>
       <rect class="st9" x="484" y="214" width="10" height="10"/>
-      <rect class="st19" x="494" y="214" width="10" height="10"/>
-      <rect class="st32" x="504" y="214" width="10" height="10"/>
-      <rect class="st19" x="514" y="214" width="10" height="10"/>
+      <rect class="st21" x="494" y="214" width="10" height="10"/>
+      <rect class="st33" x="504" y="214" width="10" height="10"/>
+      <rect class="st21" x="514" y="214" width="10" height="10"/>
       <rect class="st9" x="394" y="224" width="10" height="10"/>
       <rect class="st9" x="404" y="224" width="10" height="10"/>
       <rect class="st9" x="414" y="224" width="10" height="10"/>
@@ -664,92 +692,142 @@
       <rect class="st9" x="464" y="224" width="10" height="10"/>
       <rect class="st9" x="474" y="224" width="10" height="10"/>
       <rect class="st9" x="484" y="224" width="10" height="10"/>
-      <rect class="st22" x="494" y="224" width="10" height="10"/>
-      <rect class="st19" x="504" y="224" width="10" height="10"/>
-      <rect class="st32" x="514" y="224" width="10" height="10"/>
-      <rect class="st29" x="394" y="104" width="30" height="30" rx="2" ry="2"/>
-      <rect class="st29" x="424" y="134" width="20" height="20" rx="2" ry="2"/>
-      <rect class="st29" x="454" y="164" width="30" height="30" rx="2" ry="2"/>
-      <rect class="st29" x="494" y="204" width="30" height="30" rx="2" ry="2"/>
+      <rect class="st24" x="494" y="224" width="10" height="10"/>
+      <rect class="st21" x="504" y="224" width="10" height="10"/>
+      <rect class="st33" x="514" y="224" width="10" height="10"/>
+      <rect class="st18" x="394" y="104" width="30" height="30" rx="2" ry="2"/>
+      <rect class="st18" x="424" y="134" width="20" height="20" rx="2" ry="2"/>
+      <rect class="st18" x="454" y="164" width="30" height="30" rx="2" ry="2"/>
+      <rect class="st18" x="494" y="204" width="30" height="30" rx="2" ry="2"/>
       <g class="st5">
-        <text class="st4" transform="translate(394 254)"><tspan x="0" y="0">segments on the diagonal</tspan></text>
+        <g class="st5">
+          <text class="st4" transform="translate(394 254)"><tspan x="0" y="0">segments on the diagonal</tspan></text>
+        </g>
       </g>
-      <rect class="st34 st36" x="565" y="153" width="28" height="22" rx="3" ry="3"/>
-      <rect class="st17 st36" x="595" y="153" width="18" height="22" rx="3" ry="3"/>
-      <rect class="st34 st36" x="625" y="153" width="28" height="22" rx="3" ry="3"/>
-      <rect class="st17 st36" x="665" y="153" width="28" height="22" rx="3" ry="3"/>
+      <rect class="st19" x="565" y="153" width="28" height="22" rx="3" ry="3"/>
+      <rect class="st17" x="595" y="153" width="18" height="22" rx="3" ry="3"/>
+      <rect class="st19" x="625" y="153" width="28" height="22" rx="3" ry="3"/>
+      <rect class="st17" x="665" y="153" width="28" height="22" rx="3" ry="3"/>
       <g class="st5">
-        <text class="st4" transform="translate(564 206) scale(1 1)"><tspan x="0" y="0">co-occurring bins combined</tspan></text>
-      </g>
-      <g class="st5">
-        <text class="st4" transform="translate(564 222)"><tspan x="0" y="0">into one segment</tspan></text>
-      </g>
-      <rect class="st25" x="740" y="96" width="170" height="20" rx="3" ry="3"/>
-      <g class="st5">
-        <text class="st3" transform="translate(744 110)"><tspan x="0" y="0">chr</tspan></text>
+        <g class="st5">
+          <text class="st4" transform="translate(564 206)"><tspan x="0" y="0">co-occurring bins combined</tspan></text>
+        </g>
       </g>
       <g class="st5">
-        <text class="st3" transform="translate(782 110)"><tspan x="0" y="0">start</tspan></text>
+        <g class="st5">
+          <text class="st4" transform="translate(564 222)"><tspan x="0" y="0">into one segment</tspan></text>
+        </g>
+      </g>
+      <rect class="st27" x="740" y="96" width="170" height="20" rx="3" ry="3"/>
+      <g class="st5">
+        <g class="st5">
+          <text class="st3" transform="translate(744 110)"><tspan x="0" y="0">chr</tspan></text>
+        </g>
       </g>
       <g class="st5">
-        <text class="st3" transform="translate(828 110)"><tspan x="0" y="0">end</tspan></text>
+        <g class="st5">
+          <text class="st3" transform="translate(782 110)"><tspan x="0" y="0">start</tspan></text>
+        </g>
       </g>
       <g class="st5">
-        <text class="st3" transform="translate(872 110)"><tspan x="0" y="0">score</tspan></text>
+        <g class="st5">
+          <text class="st3" transform="translate(828 110)"><tspan x="0" y="0">end</tspan></text>
+        </g>
       </g>
       <g class="st5">
-        <text class="st8" transform="translate(744 131)"><tspan x="0" y="0">chr1</tspan></text>
+        <g class="st5">
+          <text class="st3" transform="translate(872 110)"><tspan x="0" y="0">score</tspan></text>
+        </g>
       </g>
       <g class="st5">
-        <text class="st8" transform="translate(782 131)"><tspan x="0" y="0">0</tspan></text>
+        <g class="st5">
+          <text class="st8" transform="translate(744 131)"><tspan x="0" y="0">chr1</tspan></text>
+        </g>
       </g>
       <g class="st5">
-        <text class="st8" transform="translate(828 131)"><tspan x="0" y="0">3000</tspan></text>
+        <g class="st5">
+          <text class="st8" transform="translate(782 131)"><tspan x="0" y="0">0</tspan></text>
+        </g>
       </g>
       <g class="st5">
-        <text class="st8" transform="translate(872 131)"><tspan x="0" y="0">1.4</tspan></text>
+        <g class="st5">
+          <text class="st8" transform="translate(828 131)"><tspan x="0" y="0">3000</tspan></text>
+        </g>
       </g>
       <g class="st5">
-        <text class="st8" transform="translate(744 152)"><tspan x="0" y="0">chr1</tspan></text>
+        <g class="st5">
+          <text class="st8" transform="translate(872 131)"><tspan x="0" y="0">1.4</tspan></text>
+        </g>
       </g>
       <g class="st5">
-        <text class="st8" transform="translate(782 152)"><tspan x="0" y="0">3000</tspan></text>
+        <g class="st5">
+          <text class="st8" transform="translate(744 152)"><tspan x="0" y="0">chr1</tspan></text>
+        </g>
       </g>
       <g class="st5">
-        <text class="st8" transform="translate(828 152)"><tspan x="0" y="0">5000</tspan></text>
+        <g class="st5">
+          <text class="st8" transform="translate(782 152)"><tspan x="0" y="0">3000</tspan></text>
+        </g>
       </g>
       <g class="st5">
-        <text class="st8" transform="translate(872 152)"><tspan x="0" y="0">0.8</tspan></text>
+        <g class="st5">
+          <text class="st8" transform="translate(828 152)"><tspan x="0" y="0">5000</tspan></text>
+        </g>
       </g>
       <g class="st5">
-        <text class="st8" transform="translate(744 173)"><tspan x="0" y="0">chr1</tspan></text>
+        <g class="st5">
+          <text class="st8" transform="translate(872 152)"><tspan x="0" y="0">0.8</tspan></text>
+        </g>
       </g>
       <g class="st5">
-        <text class="st8" transform="translate(782 173)"><tspan x="0" y="0">6000</tspan></text>
+        <g class="st5">
+          <text class="st8" transform="translate(744 173)"><tspan x="0" y="0">chr1</tspan></text>
+        </g>
       </g>
       <g class="st5">
-        <text class="st8" transform="translate(828 173)"><tspan x="0" y="0">9000</tspan></text>
+        <g class="st5">
+          <text class="st8" transform="translate(782 173)"><tspan x="0" y="0">6000</tspan></text>
+        </g>
       </g>
       <g class="st5">
-        <text class="st8" transform="translate(872 173)"><tspan x="0" y="0">1.3</tspan></text>
+        <g class="st5">
+          <text class="st8" transform="translate(828 173)"><tspan x="0" y="0">9000</tspan></text>
+        </g>
       </g>
       <g class="st5">
-        <text class="st8" transform="translate(744 194)"><tspan x="0" y="0">chr1</tspan></text>
+        <g class="st5">
+          <text class="st8" transform="translate(872 173)"><tspan x="0" y="0">1.3</tspan></text>
+        </g>
       </g>
       <g class="st5">
-        <text class="st8" transform="translate(782 194)"><tspan x="0" y="0">10000</tspan></text>
+        <g class="st5">
+          <text class="st8" transform="translate(744 194)"><tspan x="0" y="0">chr1</tspan></text>
+        </g>
       </g>
       <g class="st5">
-        <text class="st8" transform="translate(828 194)"><tspan x="0" y="0">13000</tspan></text>
+        <g class="st5">
+          <text class="st8" transform="translate(782 194)"><tspan x="0" y="0">10000</tspan></text>
+        </g>
       </g>
       <g class="st5">
-        <text class="st8" transform="translate(872 194)"><tspan x="0" y="0">1.5</tspan></text>
+        <g class="st5">
+          <text class="st8" transform="translate(828 194)"><tspan x="0" y="0">13000</tspan></text>
+        </g>
       </g>
       <g class="st5">
-        <text class="st8" transform="translate(744 215)"><tspan x="0" y="0">…</tspan></text>
+        <g class="st5">
+          <text class="st8" transform="translate(872 194)"><tspan x="0" y="0">1.5</tspan></text>
+        </g>
       </g>
       <g class="st5">
-        <text class="st6" transform="translate(24 284)"><tspan x="0" y="0">count matrix → signal blocks → normalized cooccurrence → segments → BED of VCRs</tspan></text>
+        <g class="st5">
+          <text class="st8" transform="translate(744 215)"><tspan x="0" y="0">…</tspan></text>
+        </g>
+      </g>
+      <g class="st5">
+        <g class="st5">
+          <text class="st6" transform="translate(24 284)"><tspan x="0" y="0">count matrix → signal blocks → normalized cooccurrence → segments → BED of VCRs</tspan></text>
+        </g>
       </g>
     </g>
   </g>
