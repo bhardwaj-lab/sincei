@@ -60,7 +60,8 @@ class ExponentialFamily:
             - "base_measure" can be added for the sake of completeness, but is not
                 necessary for running GLM-PCA.
 
-    2. invert_g, the parametrisation of element-wise saturated parameters from input data (:math:`g^{-1}`)
+    2. invert_g, the parametrisation of element-wise saturated parameters from
+                 input data (:math:`g^{-1}`)
 
     3. Optional: per-feature nuisance parameters (e.g. dispersion) listed in
     ``nuisance_params`` and estimated from streamed column sums
@@ -70,7 +71,7 @@ class ExponentialFamily:
     which lets the driver subset features generically (``subset_features``).
 
     The log-likelihood and exponential term are defined directly from the
-    aforementionned methods.
+    aforementionned methods, using the Exponential family distribution formula.
     """
 
     family_name: str = "base"
@@ -82,7 +83,7 @@ class ExponentialFamily:
     ) -> None:
         self.family_params = {**self.default_params, **(family_params or {}), **kwargs}
 
-    # ---- probability distribution-------------------------------------------------------------
+    # ---- probability distribution------------------------------
     def torch_distribution(self, theta: torch.Tensor) -> td.Distribution:
         raise NotImplementedError
 

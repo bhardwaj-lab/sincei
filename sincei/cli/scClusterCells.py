@@ -67,9 +67,9 @@ DESCRIPTION = (
     "Scores (cell-level) and Loadings (region-level) obtained from the methods "
     'are stored in ``obsm["X_<method>"]`` and ``varm["X_<method>"]``, with the '
     'method name in lowercase (for example ``obsm["X_glmpca"]``). '
-    'If the input AnnData object already contains a reduction of the requested '
-    'method, the existing reduction is used instead of computing a new one, '
-    'unless ``--recomputeDimRed`` is given. \n\n'
+    "If the input AnnData object already contains a reduction of the requested "
+    "method, the existing reduction is used instead of computing a new one, "
+    "unless ``--recomputeDimRed`` is given. \n\n"
 )
 
 
