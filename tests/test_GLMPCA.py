@@ -5,8 +5,10 @@
 
 Each layer of ``glmpca_sim_k5_100x100_sp0.1.h5ad`` was simulated from the true
 scores ``obsm['X_true']`` and loadings ``varm['V_true']`` with the family it is
-named after. (bernoulli = ``success`` / ``total``; ``beta`` fitted with ``sigmoid_beta``).
-Simulation parameters stored in ``uns['sim_params']`` are passed here as fixed family parameters.
+named after. (bernoulli = ``success`` / ``total``;
+``beta`` fitted with ``sigmoid_beta``).
+Simulation parameters stored in ``uns['sim_params']`` are passed here as
+fixed family parameters.
 """
 
 from __future__ import annotations
@@ -26,6 +28,8 @@ from sincei.tools.GLMPCA import DEPTH_CORRECTION_FAMILIES, GLMPCA
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+
+    from sincei.tools.GLMPCA import DataInput
 
 # For general checks
 N_CELLS = 40
@@ -192,7 +196,7 @@ def test_refit_re_estimates_per_feature_parameters() -> None:
 
 
 def _grads(
-    model: GLMPCA, X: Any, n_jobs: int = 1
+    model: GLMPCA, X: DataInput, n_jobs: int = 1
 ) -> tuple[float, torch.Tensor, torch.Tensor]:
     """Cost and gradients of one full pass, at the fitted point."""
     model.n_jobs = n_jobs
@@ -353,7 +357,8 @@ def test_glmpca_recovers_simulated_subspaces(
     cell_angle = mean_angle(scores, sim.obsm["X_true"])
     feature_angle = mean_angle(loadings, sim.varm["V_true"])
     print(
-        f"{family} {fit_kwargs}: mean principal angle cells={cell_angle:.1f} features={feature_angle:.1f}"
+        f"{family} {fit_kwargs}: mean principal angle "
+        "cells={cell_angle:.1f} features={feature_angle:.1f}"
     )
 
     assert cell_angle < MAX_MEAN_ANGLE

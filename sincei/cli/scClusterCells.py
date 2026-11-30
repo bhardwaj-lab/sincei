@@ -21,11 +21,9 @@ import torch
 import typer
 
 from sincei.tools.ExponentialFamily import GLMFamily
-from sincei.tools.GLMPCA import GLMPCA
+from sincei.tools.GLMPCA import DEPTH_CORRECTION_FAMILIES, GLMPCA
 from sincei.tools.TopicModels import LDA, LSA
 from sincei.utils import depth_components
-
-DEPTH_CORRELATION_CUTOFF = 0.8
 
 from ._common_args import (
     CM_PER_INCH,
@@ -40,6 +38,8 @@ from ._common_args import (
     preprocess_args,
 )
 from ._parsers import validate_anndata
+
+DEPTH_CORRELATION_CUTOFF = 0.8
 
 
 def x_nbytes(path: str) -> int:
@@ -62,15 +62,14 @@ DESCRIPTION = (
     "``scClusterCells`` provides the two kinds of dimensionality reduction methods:\n"
     "1. glmPCA: generalized PCA, with an exponential family distribution. "
     "(choose based on assay-type).\n"
-    "2. topic models : LSA (Latent Schemantic Analysis), LDA(Latent Dirichlet Allocation) "
-    "Cell and region-level loadings obtained from the methods are stored in "
-    '``obsm["X_<method>"]`` and ``varm["X_<method>"]``, with the method name '
-    'in lowercase (for example ``obsm["X_glmpca"]``). If the input AnnData object '
-    "already contains a reduction of the requested method, the existing reduction"
-    "is used instead of computing a new one, unless ``--recomputeDimRed`` is given. "
-    "With ``--logNormalize``, the counts of every cell are scaled to a total of 10,000 "
-    "and log1p-transformed before the reduction. The counts in the output file are not "
-    "changed.\n\n"
+    "2. topic models : LSA (Latent Schemantic Analysis), LDA (Latent Dirichlet "
+    "Allocation) \n"
+    "Scores (cell-level) and Loadings (region-level) obtained from the methods "
+    'are stored in ``obsm["X_<method>"]`` and ``varm["X_<method>"]``, with the '
+    'method name in lowercase (for example ``obsm["X_glmpca"]``). '
+    'If the input AnnData object already contains a reduction of the requested '
+    'method, the existing reduction is used instead of computing a new one, '
+    'unless ``--recomputeDimRed`` is given. \n\n'
 )
 
 
@@ -167,8 +166,9 @@ def main(
             help=(
                 "Strategy to correct for differences in total counts across cells "
                 "during dimentionality reduction."
-                "Default: auto - selects the most appropriate strategy based on the selected "
-                "--method. Options are: [bold yellow]none, drop, lognormalize, normalize, offset[/bold yellow], "
+                "Default: auto - selects the most appropriate strategy based on the "
+                "selected --method. Options are: [bold yellow]none, drop, "
+                "lognormalize, normalize, offset[/bold yellow], "
             ),
         ),
     ] = "auto",
@@ -325,8 +325,6 @@ def main(
         if method is DimRed.PCA:
             depth_correction = "lognormalize"
         if method is DimRed.glmPCA:
-            from sincei.tools.GLMPCA import DEPTH_CORRECTION_FAMILIES
-
             if glmpca_family in DEPTH_CORRECTION_FAMILIES["offset"]:
                 depth_correction = "offset"
             elif glmpca_family in DEPTH_CORRECTION_FAMILIES["normalize"]:

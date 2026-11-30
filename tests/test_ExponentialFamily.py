@@ -108,7 +108,7 @@ def test_gamma_pdf_matches_scipy() -> None:
     [Poisson(), NegativeBinomial({"r": torch.tensor([0.5, 2.0, 50.0])})],
     ids=lambda family: family.family_name,
 )
-def test_fit_nll_differs_from_the_full_nll_by_a_constant(family) -> None:
+def test_fit_nll_differs_from_the_full_nll_by_a_constant(family: Poisson) -> None:
     X = torch.poisson(torch.full((30, 3), 4.0))
     gaps = []
     for _ in range(2):

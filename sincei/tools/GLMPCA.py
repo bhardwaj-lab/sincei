@@ -6,15 +6,19 @@ import time
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 import anndata as ad
+import geoopt
 import numpy as np
 import torch
 from scipy import sparse as sp
 from tqdm import tqdm
 
 from sincei.tools.ExponentialFamily import ExponentialFamily, GLMFamily
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
 
 try:
     from anndata.abc import CSRDataset
@@ -30,7 +34,8 @@ MAX_CHUNK_ENTRIES = 5 * 10**7
 # n_jobs splits a chunk into pieces of at least this many rows: smaller pieces made a
 # 1024-cell minibatch slower with 14 threads than with 4 (thread overhead)
 MIN_PIECE_ROWS = 256
-# families supporting total-count depth correction (normalize: X / s; offset: log s on theta)
+# families supporting total-count depth correction
+# (normalize: X / s; offset: log s on theta)
 DEPTH_CORRECTION_FAMILIES = {
     "normalize": ("poisson", "negative_binomial", "gamma", "lognormal"),
     "offset": ("poisson", "negative_binomial", "lognormal"),
@@ -38,6 +43,8 @@ DEPTH_CORRECTION_FAMILIES = {
 
 # families with per-entry weights: bernoulli with w = trials is the binomial model
 WEIGHTED_FAMILIES = ("bernoulli",)
+
+DataInput = torch.Tensor | np.ndarray | sp.spmatrix | ad.AnnData
 
 
 # =====================================================================================
@@ -63,18 +70,19 @@ class _Data:
     such that the whole matrix is never loaded as a dense array.
 
     Accepts numpy / torch / scipy.sparse / AnnData (also backed='r').
-    For sparse X, `invert_g` is element-wise, and all zeros return the same. Therefore we
-    store Theta = 1 theta0^T + Delta, where theta0 = g^{-1}(0) per feature, and Delta is
-    a sparse correction on the non-zero entries of X. This keeps oth computation and memory
-    proportional to the number of non-zeros (scores cost O(nnz d), cache stores O(nnz)).
+    For sparse X, `invert_g` is element-wise, and all zeros return the same. Therefore
+    we store Theta = 1 theta0^T + Delta, where theta0 = g^{-1}(0) per feature, and
+    Delta is a sparse correction on the non-zero entries of X. This keeps the
+    computation and memory proportional to the number of non-zeros
+    (scores cost O(nnz d), cache stores O(nnz)).
     It is exact for every distribution, not an approximation.
     """
 
     def __init__(
         self,
-        X,
-        device,
-        dtype,
+        X: DataInput,
+        device: torch.device,
+        dtype: torch.dtype,
         chunk_size: int,
         transpose: bool = False,
         n_sub: int | None = None,
@@ -117,7 +125,7 @@ class _Data:
         self.W = None  # per-entry weights of self.cells (CSR), set by GLMPCA._weights
 
     # -- rows ------------------------------------------------------------------------
-    def _read(self, rows: np.ndarray):
+    def _read(self, rows: np.ndarray) -> np.ndarray | sp.csr_matrix:
         out = self.M[rows]
         self.sparse = self.sparse or sp.issparse(out)
         out = sp.csr_matrix(out) if self.sparse else np.asarray(out)
@@ -125,7 +133,9 @@ class _Data:
             out.sum_duplicates()  # canonical: sorted, no duplicates
         return self._scale(out, rows) if self.depth_correction == "normalize" else out
 
-    def _scale(self, Xc, rows: np.ndarray):
+    def _scale(
+        self, Xc: np.ndarray | sp.spmatrix, rows: np.ndarray
+    ) -> np.ndarray | sp.csr_matrix:
         """X / s row-wise (CSR stays CSR)."""
         inv = (1.0 / self.s[rows]).astype(np.float32)
         if not sp.issparse(Xc):
@@ -134,11 +144,13 @@ class _Data:
         Xc.data *= np.repeat(inv, np.diff(Xc.indptr))  # keeps the sparsity pattern
         return Xc
 
-    def rows(self, idx: np.ndarray):
+    def rows(self, idx: np.ndarray) -> np.ndarray | sp.csr_matrix:
         """Raw rows (CSR or ndarray) for sorted local indices."""
         return self.mem[idx] if self.mem is not None else self._read(self.cells[idx])
 
-    def dense(self, Xc, cols: torch.Tensor | None = None) -> torch.Tensor:
+    def dense(
+        self, Xc: np.ndarray | sp.spmatrix, cols: torch.Tensor | None = None
+    ) -> torch.Tensor:
         if cols is not None:
             Xc = Xc[:, cols.cpu().numpy()]
         Xc = Xc.toarray() if sp.issparse(Xc) else np.asarray(Xc)
@@ -245,7 +257,8 @@ class _Data:
 
     def scores(self, V: torch.Tensor, mu: torch.Tensor, b: _Batch) -> torch.Tensor:
         """U = (Theta_b - o [x != 0] - 1 mu^T) V
-        With 'offset': non-zeros are shifted by -o_i (= g^{-1}(x / s) for log-link families, and zeros stay at theta0.
+        With 'offset': non-zeros are shifted by -o_i (= g^{-1}(x / s)
+                       for log-link families, and zeros stay at theta0.
         With 'weights': unobserved entries sit at mu, only observed rows of V enter.
         """
         if b.delta is not None:
@@ -334,9 +347,9 @@ class GLMPCA:
         Rows per chunk for full passes; capped so a dense chunk <= MAX_CHUNK_ENTRIES.
     n_jobs : int
         Threads (on CPU) that evaluate chunks of a cost / gradient pass in parallel
-        (-1: all cores); gradients are summed in a fixed order, so results do not depend on
-        timing. Chunks are split up to n_jobs ways (pieces >= MIN_PIECE_ROWS rows),
-        so peak memory stays one chunk.
+        (use ``-1`` for all cores). Gradients are summed in a fixed order, so
+        results do not depend on timing. Chunks are split up to n_jobs ways
+        (pieces >= MIN_PIECE_ROWS rows), so peak memory stays one chunk.
         With n_jobs > 1, torch runs single-threaded per worker during fit and score.
     intercept_lr_ratio : float
     tol, patience, min_epochs, n_lr_decay :
@@ -359,12 +372,13 @@ class GLMPCA:
     sample_projection : bool
         Transpose the matrix (features become samples).
     weights_layer : str or None
-        Layer of the (in-memory) AnnData which stores sparse per-entry weights, same shape as
-        X. Currently only supported for `family="bernoulli"`, where weights represent total
-        numbe of trials (e.g. read coverage) and adata.X = successes / trials (eg.methylation fraction).
-        If provided, the non-zero weights in this layer mark the observed entries. Therefore,
-        X must be zero wherever the weight is zero. Weights are divided by their mean on the training data
-        and the fit minimises sum of weighted nlls.
+        Layer of the (in-memory) AnnData which stores sparse per-entry weights, same
+        shape as X. Currently only supported for `family="bernoulli"`, where weights
+        represent total numbe of trials (e.g. read coverage) and
+        adata.X = successes / trials (eg.methylation fraction).
+        If provided, the non-zero weights in this layer mark the observed entries.
+        Therefore, X must be zero wherever the weight is zero. Weights are divided by
+        their mean on the training data and the fit minimises sum of weighted nlls.
     device, dtype, seed, verbose, store_epochs.
     """
 
@@ -472,7 +486,10 @@ class GLMPCA:
         self._family_template = self.exponential_family = family
         self.weights_layer = weights_layer
         if weights_layer is not None and whiten and center_scores:
-            msg = "center_scores=True with whiten=True is not supported with weights_layer."
+            msg = (
+                "center_scores=True with whiten=True is not supported with "
+                "weights_layer."
+            )
             raise ValueError(msg)
         if weights_layer is not None and (
             family.family_name not in WEIGHTED_FAMILIES or depth_correction is not None
@@ -497,7 +514,7 @@ class GLMPCA:
         return torch.from_numpy(cols).to(self.device)
 
     def _size_factors(
-        self, X, size_factors=None, train: bool = False
+        self, X: DataInput, size_factors: np.ndarray | None = None, train: bool = False
     ) -> np.ndarray | None:
         """s_i = libsize_i / median(training libsize), or the user's size factors."""
         if self.depth_correction is None:
@@ -514,7 +531,9 @@ class GLMPCA:
         s = np.asarray(size_factors, dtype=np.float64).ravel()
         return np.maximum(s, s[s > 0].min())  # empty cells: smallest positive factor
 
-    def _weights(self, X, data: _Data, train: bool = False) -> sp.csr_matrix | None:
+    def _weights(
+        self, X: DataInput, data: _Data, train: bool = False
+    ) -> sp.csr_matrix | None:
         """The weights layer for ``data.cells``, divided by the mean training weight."""
         if self.weights_layer is None:
             return None
@@ -539,7 +558,11 @@ class GLMPCA:
         return W[data.cells].astype(np.float32)
 
     def _data(
-        self, X, n_sub: int | None = None, cache: bool | str = False, size_factors=None
+        self,
+        X: DataInput,
+        n_sub: int | None = None,
+        cache: bool | str = False,
+        size_factors: np.ndarray | None = None,
     ) -> _Data:
         data = _Data(
             X,
@@ -559,7 +582,7 @@ class GLMPCA:
     # ---------------------------------------------------------------------------------
     def fit(
         self,
-        X: torch.Tensor | np.ndarray | sp.spmatrix | ad.AnnData,
+        X: DataInput,
         size_factors: np.ndarray | None = None,
     ) -> bool:
         r"""Fits GLM-PCA on cells (rows) x features (columns). Accepts dense arrays,
@@ -667,7 +690,10 @@ class GLMPCA:
 
     @torch.no_grad()
     def transform(
-        self, X, chunk_size: int | None = None, size_factors=None
+        self,
+        X: DataInput,
+        chunk_size: int | None = None,
+        size_factors: np.ndarray | None = None,
     ) -> torch.Tensor:
         r"""Projects X onto the components, (g^{-1}(X) - 1 mu^T) V, chunk by chunk
         (exact out-of-sample extension). Returns a (n_cells, n_pc) CPU tensor."""
@@ -684,7 +710,7 @@ class GLMPCA:
         ])
 
     @torch.no_grad()
-    def score(self, X, size_factors=None) -> float:
+    def score(self, X: DataInput, size_factors: np.ndarray | None = None) -> float:
         r"""Mean negative log-likelihood per cell of X under the out-of-sample
         reconstruction: a held-out criterion for n_pc, truncation values, etc."""
         V, mu = self._check_fitted()
@@ -697,7 +723,9 @@ class GLMPCA:
         finally:
             torch.set_num_threads(prev)
 
-    def fit_transform(self, X, size_factors=None) -> torch.Tensor:
+    def fit_transform(
+        self, X: DataInput, size_factors: np.ndarray | None = None
+    ) -> torch.Tensor:
         self.fit(X, size_factors)
         return self.transform(X, size_factors=size_factors)
 
@@ -705,13 +733,20 @@ class GLMPCA:
     # Cost
     # ---------------------------------------------------------------------------------
     def _nll(
-        self, V, mu, data: _Data, b: _Batch, cols=None, full: bool = False
+        self,
+        V: torch.Tensor,
+        mu: torch.Tensor,
+        data: _Data,
+        b: _Batch,
+        cols: torch.Tensor | None = None,
+        full: bool = False,
     ) -> torch.Tensor:
         """Batch NLL; with ``cols`` evaluated on a feature subset, rescaled by p/|cols|.
         Loadings V (Stiefel) and intercept mu minimise
         L((Theta - 1 mu^T) V V^T + 1 mu^T ; X) with Theta = g^{-1}(X)
         (Landgraf & Lee, 2020; Mourragui et al., 2023).
-        ``full=False`` drops terms constant in theta (fitting), True keeps them (scores)."""
+        ``full=False`` drops terms constant in theta (fitting),
+        ``full=True`` keeps them (transform)."""
         U = data.scores(V, mu, b)
         o = 0.0 if b.o is None else b.o[:, None]
         fam = (
@@ -724,7 +759,7 @@ class GLMPCA:
             b.w is not None
         ):  # binomial up to a constant: Bernoulli log_prob takes fractional x
 
-            def nll(X, theta):
+            def nll(X: torch.Tensor, theta: torch.Tensor) -> torch.Tensor:
                 return -(b.w * fam.torch_distribution(theta).log_prob(X)).sum()
 
         if cols is None:
@@ -740,11 +775,11 @@ class GLMPCA:
 
     def _accumulate(
         self,
-        V,
-        mu,
+        V: torch.Tensor,
+        mu: torch.Tensor,
         data: _Data,
         idx: np.ndarray,
-        cols=None,
+        cols: torch.Tensor | None = None,
         backward: bool = False,
         scale: float = 1.0,
         full: bool = False,
@@ -757,7 +792,9 @@ class GLMPCA:
         pieces of gradients in memory at once.
         """
 
-        def one(item):
+        def one(
+            item: _Batch | np.ndarray,
+        ) -> tuple[float, tuple[torch.Tensor, ...] | None]:
             b = item if isinstance(item, _Batch) else data.batch(item, cols=cols)
             c = self._nll(V, mu, data, b, cols, full) * scale
             return float(c.detach()), torch.autograd.grad(
@@ -767,13 +804,15 @@ class GLMPCA:
         items = batches if batches is not None else self._pieces(data, idx)
         total, grads = 0.0, None
 
-        def add(res):
+        def add(res: tuple[float, tuple[torch.Tensor, ...] | None]) -> None:
             nonlocal total, grads
             c, g = res
             total += c
             if g is not None:  # summed in submission order, as soon as a piece is done
                 grads = (
-                    list(g) if grads is None else [a.add_(b) for a, b in zip(grads, g)]
+                    list(g)
+                    if grads is None
+                    else [a.add_(b) for a, b in zip(grads, g, strict=True)]
                 )
 
         if self.n_jobs > 1 and len(items) > 1:
@@ -794,7 +833,8 @@ class GLMPCA:
         return total
 
     def _torch_threads(self) -> int:
-        """With n_jobs workers, each runs torch single-threaded; returns the old count."""
+        """With n_jobs workers, each runs torch single-threaded.
+        Returns the old thread count."""
         prev = torch.get_num_threads()
         if self.n_jobs > 1:
             torch.set_num_threads(1)
@@ -806,7 +846,8 @@ class GLMPCA:
     def _initial_point(self, data: _Data) -> tuple[torch.Tensor, torch.Tensor]:
         d, p = self.n_pc, data.p
         # saturated parameter of the raw column means: intercept-only MLE when T(x)=x
-        # doesn't hold for beta/gamma/lognormal, therefore I set it to theta from cell-subset mean where possible (631)
+        # doesn't hold for beta/gamma/lognormal, therefore I set it to theta from
+        # cell-subset mean where possible (631)
         mu0 = self.exponential_family.invert_g(self._colmean.reshape(1, -1)).reshape(-1)
         if isinstance(self.init, (np.ndarray, torch.Tensor)):
             V0 = torch.linalg.qr(
@@ -852,9 +893,7 @@ class GLMPCA:
         msg = "LEARNING RATE IS TOO SMALL : DID NOT CONVERGE"
         raise ValueError(msg)
 
-    def _fit_geoopt(self, data: _Data):
-        import geoopt
-
+    def _fit_geoopt(self, data: _Data) -> tuple[torch.Tensor, torch.Tensor] | None:
         V0, mu0 = self._initial_point(data)
         V = geoopt.ManifoldParameter(V0.clone(), manifold=geoopt.EuclideanStiefel())
         mu = torch.nn.Parameter(mu0.clone())
@@ -922,7 +961,9 @@ class GLMPCA:
 
     _prefetch = True  # tests switch it off to check that results are unchanged
 
-    def _prefetched(self, data: _Data, steps: list[tuple[np.ndarray, Any]]):
+    def _prefetched(
+        self, data: _Data, steps: list[tuple[np.ndarray, Any]]
+    ) -> Iterator[tuple[np.ndarray, Any, list[_Batch] | None]]:
         """Yields (idx, cols, batches) per step, building the next step's batches in a
         background thread meanwhile (~20% of a minibatch epoch on CPU). Exact mode
         (one step over all cells, too large to hold twice) yields batches=None."""
@@ -930,7 +971,7 @@ class GLMPCA:
             yield from ((idx, cols, None) for idx, cols in steps)
             return
 
-        def prepare(step):
+        def prepare(step: tuple[np.ndarray, Any]) -> list[_Batch]:
             return [
                 data.batch(sub, cols=step[1]) for sub in self._pieces(data, step[0])
             ]
@@ -943,7 +984,7 @@ class GLMPCA:
                     nxt = pool.submit(prepare, steps[k + 1])
                 yield idx, cols, batches
 
-    def _fit_lbfgs(self, data: _Data):
+    def _fit_lbfgs(self, data: _Data) -> tuple[torch.Tensor, torch.Tensor]:
         """Full-batch L-BFGS (strong-Wolfe) on the Stiefel manifold via V = qf(W),
         the QR retraction of an unconstrained W (O(p d^2) per call); gradients are
         exact and accumulated chunk by chunk, so memory is bounded by one chunk."""
@@ -951,7 +992,7 @@ class GLMPCA:
         W0 = torch.nn.Parameter(V0.clone())
         mu = torch.nn.Parameter(mu0.clone())
 
-        def stiefel():
+        def stiefel() -> torch.Tensor:
             Q, R = torch.linalg.qr(W0)
             return Q * torch.sign(torch.diagonal(R))  # unique: diag(R) > 0
 
@@ -967,7 +1008,7 @@ class GLMPCA:
         )
         history: list[float] = []
 
-        def closure():
+        def closure() -> float:
             opt.zero_grad(set_to_none=True)
             W = stiefel()  # graph through the map
             V = W.detach().requires_grad_(True)  # chunk grads land here
@@ -990,11 +1031,14 @@ class GLMPCA:
         return best["V"], best["mu"]
 
     @torch.no_grad()
-    def _whiten(self, V, mu, data: _Data):
+    def _whiten(
+        self, V: torch.Tensor, mu: torch.Tensor, data: _Data
+    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         r"""Return the the unique rank-d SVD decomposition of the
         saturated parameters via whitening the scores:(Theta - 1mu^T)V*V^T.
-        With "center_scores", mu <- mu + V m (m = mean score; likelihood unchanged, since mu
-        is identified only outside span(V)) and the centred Gram matrix is used.
+        With "center_scores", mu <- mu + V m (m = mean score; likelihood unchanged,
+        since mu is identified only outside span(V)) and the centred Gram matrix is
+        used.
         Returns (V R, singular values, mu)."""
         G = torch.zeros(self.n_pc, self.n_pc, dtype=torch.float64, device=self.device)
         m = torch.zeros(self.n_pc, dtype=torch.float64, device=self.device)

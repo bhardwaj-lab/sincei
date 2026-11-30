@@ -122,7 +122,7 @@ def chromosome_to_numeric(chroms: Iterable[str]) -> dict[str, int]:
 
 
 def depth_components(
-    scores: np.ndarray, depth: np.ndarray, depth_cor_cutoff=0.8
+    scores: np.ndarray, depth: np.ndarray, depth_cor_cutoff: float = 0.8
 ) -> np.ndarray:
     """Whether to keep every component, with one extra component to drop.
 

@@ -176,6 +176,7 @@ def test_scClusterCells_stores_the_reduction_and_the_loadings(
     assert result.varm[f"X_{method.lower()}"].shape == (N_REGIONS, 3)
     assert "leiden" in result.obs
 
+
 def test_depth_components_drop_the_strongest_correlation(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
