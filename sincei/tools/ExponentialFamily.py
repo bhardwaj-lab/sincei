@@ -48,7 +48,7 @@ class ExponentialFamily:
 
     A subclass can be created with the following ingredients:
 
-    1. The likelihood, given in one of two ways:
+    1. The probability distribution, parametrized in either of the two following ways:
        - ``torch_distribution(theta)``: which returns a ``torch.distributions`` object
          parametrised by theta (preferred: exact log-likelihood incl. base measure,
          nothing to derive), or
