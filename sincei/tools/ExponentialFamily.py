@@ -60,7 +60,7 @@ class ExponentialFamily:
             - "base_measure" can be added for the sake of completeness, but is not
                 necessary for running GLM-PCA.
 
-    2. invert_g, the element-wise saturated parameter (:math:`g^{-1}`)
+    2. invert_g, the parametrisation of element-wise saturated parameters from input data (:math:`g^{-1}`)
 
     3. Optional: per-feature nuisance parameters (e.g. dispersion) listed in
     ``nuisance_params`` and estimated from streamed column sums
