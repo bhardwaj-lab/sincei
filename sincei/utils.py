@@ -121,22 +121,21 @@ def chromosome_to_numeric(chroms: Iterable[str]) -> dict[str, int]:
     return mapping
 
 
-DEPTH_CORRELATION_CUTOFF = 0.75
-
-
-def depth_components(scores: np.ndarray, depth: np.ndarray) -> np.ndarray:
+def depth_components(
+    scores: np.ndarray, depth: np.ndarray, depth_cor_cutoff: float = 0.8
+) -> np.ndarray:
     """Whether to keep every component, with one extra component to drop.
 
     The component whose scores correlate the most with `depth` is dropped if its
-    Spearman rho is above DEPTH_CORRELATION_CUTOFF, else the last component is. A
-    warning names every other component above DEPTH_CORRELATION_CUTOFF, which is kept.
+    Spearman rho is above ``depth_cor_cutoff``, else the last component is. A
+    warning names every other component above ``depth_cor_cutoff``, which is kept.
     """
     correlations = np.nan_to_num([
         spearmanr(column, depth).statistic for column in scores.T
     ])
     strongest = int(np.argmax(np.abs(correlations)))
     keep = np.ones(len(correlations), dtype=bool)
-    if abs(correlations[strongest]) > DEPTH_CORRELATION_CUTOFF:
+    if abs(correlations[strongest]) > depth_cor_cutoff:
         keep[strongest] = False
         logging.info(
             "Component %d of %d correlates the most with cell depth (Spearman rho "
@@ -144,21 +143,21 @@ def depth_components(scores: np.ndarray, depth: np.ndarray) -> np.ndarray:
             strongest + 1,
             len(correlations),
             correlations[strongest],
-            DEPTH_CORRELATION_CUTOFF,
+            depth_cor_cutoff,
         )
     else:
         keep[-1] = False
         logging.info(
             "No component correlates with cell depth with |Spearman rho| above %s "
             "(largest: component %d, rho %.3f). The extra component %d was dropped.",
-            DEPTH_CORRELATION_CUTOFF,
+            depth_cor_cutoff,
             strongest + 1,
             correlations[strongest],
             len(correlations),
         )
     others = [
         component
-        for component in np.flatnonzero(np.abs(correlations) > DEPTH_CORRELATION_CUTOFF)
+        for component in np.flatnonzero(np.abs(correlations) > depth_cor_cutoff)
         if component != strongest
     ]
     if others:
@@ -166,7 +165,7 @@ def depth_components(scores: np.ndarray, depth: np.ndarray) -> np.ndarray:
             "%d more components correlate with cell depth with |Spearman rho| above "
             "%s, and were kept: %s.",
             len(others),
-            DEPTH_CORRELATION_CUTOFF,
+            depth_cor_cutoff,
             ", ".join(
                 f"component {component + 1} (rho {correlations[component]:.3f})"
                 for component in others
