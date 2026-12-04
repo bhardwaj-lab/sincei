@@ -104,18 +104,18 @@ class ExponentialFamily:
         return X
 
     def log_likelihood(self, X: torch.Tensor, theta: torch.Tensor) -> torch.Tensor:
-        """Negative log-likelihood summed over all entries."""
+        """Log-likelihood summed over all entries."""
         X = self.clip_data(X)
         if type(self).torch_distribution is not ExponentialFamily.torch_distribution:
-            return -self.torch_distribution(theta).log_prob(X).sum()
+            return self.torch_distribution(theta).log_prob(X).sum()
         T, eta = self.sufficient_statistics(X), self.natural_parametrization(theta)
         expt = (T * eta).sum(0) if T.dim() > X.dim() else T * eta
-        return -(expt - self.log_partition(theta)).sum()
+        return (expt - self.log_partition(theta)).sum()
 
     def fit_nll(self, X: torch.Tensor, theta: torch.Tensor) -> torch.Tensor:
-        """``log_likelihood`` up to terms constant in theta (same gradient, same
-        minimiser). Used for fitting; override where the constant is costly."""
-        return self.log_likelihood(X, theta)
+        """Negative ``log_likelihood``, up to terms constant in theta
+        Used for fitting; override where the constant is costly."""
+        return -self.log_likelihood(X, theta)
 
     # ---- per-feature parameters -------------------------------------------------
     def _param(self, name: str, like: torch.Tensor) -> torch.Tensor:

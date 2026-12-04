@@ -113,7 +113,7 @@ def test_fit_nll_differs_from_the_full_nll_by_a_constant(family: Poisson) -> Non
     gaps = []
     for _ in range(2):
         theta = torch.randn(30, 3, requires_grad=True)
-        full, fit = family.log_likelihood(X, theta), family.fit_nll(X, theta)
+        full, fit = -family.log_likelihood(X, theta), family.fit_nll(X, theta)
         (g_full,) = torch.autograd.grad(full, theta)
         (g_fit,) = torch.autograd.grad(fit, theta)
         torch.testing.assert_close(g_fit, g_full)
