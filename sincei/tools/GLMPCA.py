@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy
 import os
 import time
+import warnings
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -607,8 +608,12 @@ class GLMPCA:
         )
         data.W = self._weights(X, data, train=True)
         if self.n_pc >= data.p:
-            msg = "n_pc must be smaller than the number of features."
-            raise ValueError(msg)
+            warnings.warn(
+                f"n_pc ({self.n_pc}) must be smaller than the number of features "
+                f"({data.p}); continuing with n_pc = {data.p - 1}.",
+                stacklevel=2,
+            )
+            self.n_pc = data.p - 1
 
         # streamed column statistics: nuisance parameters and column means
         idx = np.arange(data.n)
@@ -745,8 +750,8 @@ class GLMPCA:
         Loadings V (Stiefel) and intercept mu minimise
         L((Theta - 1 mu^T) V V^T + 1 mu^T ; X) with Theta = g^{-1}(X)
         (Landgraf & Lee, 2020; Mourragui et al., 2023).
-        ``full=False`` drops terms constant in theta (fitting),
-        ``full=True`` keeps them (transform)."""
+        ``full=False`` drops terms constant in theta (for fitting),
+        ``full=True`` keeps them (for transform)."""
         U = data.scores(V, mu, b)
         o = 0.0 if b.o is None else b.o[:, None]
         fam = (
