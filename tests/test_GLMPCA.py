@@ -6,7 +6,8 @@
 Each layer of ``glmpca_sim_k5_100x100_sp0.1.h5ad`` was simulated from the true
 scores ``obsm['X_true']`` and loadings ``varm['V_true']`` with the family it is
 named after. (bernoulli = ``success`` / ``total``;
-``beta`` fitted with ``sigmoid_beta``).
+``beta`` fitted with standard and ``sigmoid_beta``;
+``gamma`` fitted with standard and ``log_shape_gamma``).
 Simulation parameters stored in ``uns['sim_params']`` are passed here as
 fixed family parameters.
 """
@@ -46,9 +47,10 @@ FAMILIES = [
     "bernoulli",
     "sigmoid_beta",
     "gamma",
+    "log_shape_gamma",
     "lognormal",
 ]
-LAYER = {"sigmoid_beta": "beta"}
+LAYER = {"sigmoid_beta": "beta", "log_shape_gamma": "gamma"}
 
 
 @pytest.fixture(scope="module")
@@ -311,9 +313,13 @@ def family_input(sim: ad.AnnData, family: str) -> tuple[ad.AnnData, dict, str | 
     X = X.astype(np.float32) if sparse.issparse(X) else np.asarray(X, dtype=np.float32)
     params = {
         "negative_binomial": {"r": float(p["nb_r"])},
+        "beta": {"nu": float(p["beta_nu"])},
         "sigmoid_beta": {"nu": float(p["beta_nu"])},
         # per-feature parameters are 1-D tensors (ExponentialFamily convention)
         "gamma": {"nu": torch.tensor(sim.var["gamma_rate"].to_numpy(np.float32))},
+        "log_shape_gamma": {
+            "nu": torch.tensor(sim.var["gamma_rate"].to_numpy(np.float32))
+        },
         "lognormal": {"nu": float(p["lognormal_nu"])},
     }.get(family, {})
     return ad.AnnData(X), params, None

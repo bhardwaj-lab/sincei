@@ -18,6 +18,7 @@ from sincei.tools.ExponentialFamily import (
     Beta,
     Gamma,
     Gaussian,
+    LogShapeGamma,
     NegativeBinomial,
     Poisson,
     SigmoidBeta,
@@ -87,17 +88,29 @@ def test_beta_log_pdf_matches_scipy(
             )
 
 
-def test_gamma_pdf_matches_scipy() -> None:
+@pytest.mark.parametrize(
+    ("family", "thetas", "shape"),
+    [
+        (Gamma, torch.logspace(-5, 3, 50), lambda theta: theta + 1),
+        (LogShapeGamma, torch.log1p(torch.logspace(-5, 3, 50)), torch.exp),
+    ],
+    ids=["gamma", "log_shape_gamma"],
+)
+def test_gamma_pdf_matches_scipy(
+    family: type[Gamma],
+    thetas: torch.Tensor,
+    shape: Callable[[torch.Tensor], torch.Tensor],
+) -> None:
     X = torch.logspace(-8, 5, 1000)
     for nu in torch.rand(20) * 10:
-        for theta in torch.logspace(-5, 3, 50):
-            distribution = Gamma()
+        for theta in thetas:
+            distribution = family()
             distribution.family_params["nu"] = nu.expand_as(X)
             pdf = distribution.torch_distribution(theta.expand_as(X)).log_prob(X).exp()
             np.testing.assert_array_almost_equal(
                 pdf.numpy(),
                 scipy.stats.gamma.pdf(
-                    X.numpy(), a=float(theta) + 1, loc=0, scale=1 / float(nu)
+                    X.numpy(), a=float(shape(theta)), loc=0, scale=1 / float(nu)
                 ),
                 decimal=2,
             )

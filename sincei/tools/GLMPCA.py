@@ -38,7 +38,13 @@ MIN_PIECE_ROWS = 256
 # families supporting total-count depth correction
 # (normalize: X / s; offset: log s on theta)
 DEPTH_CORRECTION_FAMILIES = {
-    "normalize": ("poisson", "negative_binomial", "gamma", "lognormal"),
+    "normalize": (
+        "poisson",
+        "negative_binomial",
+        "gamma",
+        "log_shape_gamma",
+        "lognormal",
+    ),
     "offset": ("poisson", "negative_binomial", "lognormal"),
 }
 
@@ -311,7 +317,8 @@ class GLMPCA:
         Number of principal components to compute.
     family: str or ExponentialFamily
         Name of the exponential distribution to use. Possible families: "gaussian",
-        "poisson", "bernoulli", "beta", "gamma", "lognormal", "sigmoid_beta".
+        "poisson", "bernoulli", "beta", "gamma", "lognormal", "sigmoid_beta",
+        "log_shape_gamma".
         Defaults to "gaussian".
     family_params : dict
         Dictionary with additional exponential distribution parameters. The list of
@@ -367,7 +374,8 @@ class GLMPCA:
         With whiten, centre the scores via mu <- mu + V mean(U) (likelihood unchanged).
     depth_correction : {None, "normalize", "offset"}
         Per-cell total-count correction, s_i = libsize_i / median(libsize):
-        "normalize" fits X / s (poisson, negative_binomial, gamma, lognormal); "offset"
+        "normalize" fits X / s (poisson, negative_binomial, gamma, log_shape_gamma,
+        lognormal); "offset"
         keeps X in the likelihood and adds log s_i to theta (poisson, negative_binomial,
         lognormal). Size factors can also be passed to fit / transform / score.
     sample_projection : bool
