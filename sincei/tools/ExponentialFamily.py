@@ -249,7 +249,7 @@ class NegativeBinomial(Poisson):
     family_name = "negative_binomial"
     default_params: ClassVar[dict[str, Any]] = {
         "min_val": 0.02,
-        "r_min": 0.1,
+        "r_min": 0.01,
         "r_max": 500,
     }
     nuisance_params = ("r",)

@@ -754,6 +754,7 @@ class GLMPCA:
             if cols is None
             else self.exponential_family.subset_features(cols)
         )
+
         def nll(X: torch.Tensor, theta: torch.Tensor) -> torch.Tensor:
             return -fam.log_likelihood(X, theta) if full else fam.fit_nll(X, theta)
 
