@@ -331,10 +331,12 @@ class Beta(ExponentialFamily):
             )
             lo, hi = torch.where(pos, z, lo), torch.where(pos, hi, z)
         z = (lo + hi) / 2
-        for _ in range(4):
+        for _ in range(8):
             m = z.sigmoid()
             a, b = m * nu, (1 - m) * nu
             g = lx + torch.digamma(b) - torch.digamma(a)
+            if g.abs().max() < 1e-4:
+                break
             dg = -(torch.polygamma(1, a) + torch.polygamma(1, b)) * nu * m * (1 - m)
             z = (z - g / dg).clamp(lo, hi)  # Newton step kept inside the bracket
         return z.sigmoid().to(X)
