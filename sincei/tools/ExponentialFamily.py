@@ -98,6 +98,9 @@ class ExponentialFamily:
     def log_partition(self, theta: torch.Tensor) -> torch.Tensor:
         raise NotImplementedError
 
+    def base_measure(self, X: torch.Tensor) -> torch.Tensor:
+        return NotImplementedError
+
     def clip_data(self, X: torch.Tensor) -> torch.Tensor:
         """Maps data into the support of the distribution (identity by default)."""
         return X
@@ -111,8 +114,8 @@ class ExponentialFamily:
         if type(self).torch_distribution is not ExponentialFamily.torch_distribution:
             return self.torch_distribution(theta).log_prob(X).sum()
         T, eta = self.sufficient_statistics(X), self.natural_parametrization(theta)
-        expt = (T * eta).sum(0) if T.dim() > X.dim() else T * eta
-        return (expt - self.log_partition(theta)).sum()
+        exp_term = (T * eta).sum(0) if T.dim() > X.dim() else T * eta
+        return (exp_term - self.log_partition(theta)).sum()
 
     def fit_nll(self, X: torch.Tensor, theta: torch.Tensor) -> torch.Tensor:
         """Negative ``log_likelihood``, up to terms constant in theta
