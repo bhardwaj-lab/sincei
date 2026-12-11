@@ -17,8 +17,8 @@ class GLMFamily(str, Enum):
     beta = "beta"
     gamma = "gamma"
     lognormal = "lognormal"
-    sigmoid_beta = "sigmoid_beta"
-    log_shape_gamma = "log_shape_gamma"
+    beta_sigmoid = "beta_sigmoid"
+    gamma_logshape = "gamma_logshape"
 
     def distribution(self) -> type[ExponentialFamily]:
         return {
@@ -29,8 +29,8 @@ class GLMFamily(str, Enum):
             GLMFamily.beta: Beta,
             GLMFamily.gamma: Gamma,
             GLMFamily.lognormal: LogNormal,
-            GLMFamily.sigmoid_beta: SigmoidBeta,
-            GLMFamily.log_shape_gamma: LogShapeGamma,
+            GLMFamily.beta_sigmoid: BetaSigmoid,
+            GLMFamily.gamma_logshape: GammaLogShape,
         }[self]
 
 
@@ -310,7 +310,7 @@ class Beta(ExponentialFamily):
         return X.clamp(mv, 1 - mv)
 
     def _mean(self, theta: torch.Tensor) -> torch.Tensor:
-        # the linear projection can leave (0, 1); prefer SigmoidBeta
+        # the linear projection can leave (0, 1); prefer BetaSigmoid
         return self.clip_data(theta)
 
     def torch_distribution(self, theta: torch.Tensor) -> td.Distribution:
@@ -375,7 +375,7 @@ class Beta(ExponentialFamily):
         self.family_params["nu"] = (a + b).float()
 
 
-class SigmoidBeta(Beta):
+class BetaSigmoid(Beta):
     """Beta with mean = sigmoid(theta): unconstrained theta.
     Note this changes the model (linear structure is sought in logit(mean)).
 
@@ -384,7 +384,7 @@ class SigmoidBeta(Beta):
     family_params: inherited from ``Beta``
     """
 
-    family_name = "sigmoid_beta"
+    family_name = "beta_sigmoid"
 
     def _mean(self, theta: torch.Tensor) -> torch.Tensor:
         return torch.sigmoid(theta)
@@ -415,7 +415,7 @@ class Gamma(ExponentialFamily):
         return X.clamp(self.family_params["min_val"], self.family_params["max_val"])
 
     def _shape(self, theta: torch.Tensor) -> torch.Tensor:
-        # the linear projection can push the shape <= 0; prefer LogShapeGamma
+        # the linear projection can push the shape <= 0; prefer GammaLogShape
         return theta + 1
 
     def torch_distribution(self, theta: torch.Tensor) -> td.Distribution:
@@ -446,7 +446,7 @@ class Gamma(ExponentialFamily):
         self.family_params["nu"] = (a / mean).float()  # rate
 
 
-class LogShapeGamma(Gamma):
+class GammaLogShape(Gamma):
     """Gamma with shape = exp(theta): unconstrained theta.
     Note this changes the model (linear structure is sought in
     log(shape), i.e. log(mean) - log(nu)).
@@ -456,7 +456,7 @@ class LogShapeGamma(Gamma):
     family_params: inherited from ``Gamma``
     """
 
-    family_name = "log_shape_gamma"
+    family_name = "gamma_logshape"
 
     def _shape(self, theta: torch.Tensor) -> torch.Tensor:
         return theta.exp()

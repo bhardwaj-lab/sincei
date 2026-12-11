@@ -198,8 +198,8 @@ def main(
                 "[bold yellow]poisson[/bold yellow], "
                 "[bold yellow]bernoulli[/bold yellow], "
                 "[bold yellow]lognormal[/bold yellow], "
-                "[bold yellow]sigmoid_beta[/bold yellow], "
-                "[bold yellow]log_shape_gamma[/bold yellow]."
+                "[bold yellow]beta_sigmoid[/bold yellow], "
+                "[bold yellow]gamma_logshape[/bold yellow]."
             ),
         ),
     ] = GLMFamily.poisson,

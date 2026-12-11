@@ -146,10 +146,10 @@ values:
      - mean :math:`\pi \in (0, 1)`, concentration :math:`\nu_j`
      - the root :math:`\pi` of
        :math:`\operatorname{logit} x + \psi\big((1-\pi)\nu_j\big) - \psi(\pi\nu_j) = 0`
-   * - ``sigmoid_beta``
+   * - ``beta_sigmoid``
      - logit of the mean, concentration :math:`\nu_j`
      - :math:`\operatorname{logit}` of the ``beta`` root
-   * - ``log_shape_gamma``
+   * - ``gamma_logshape``
      - :math:`\log` shape, rate :math:`\nu_j`
      - :math:`\log \psi^{-1}\big(\log(\nu_j x)\big)`
 
@@ -157,7 +157,7 @@ values:
 
 To avoid the projection to move :math:`\theta` out of bounds for the
 ``beta`` and ``gamma`` distributions, we provide the unconstrained
-versions of the two (``sigmoid_beta``, and ``log_shape_gamma``) which we
+versions of the two (``beta_sigmoid``, and ``gamma_logshape``) which we
 recommend over their cannonical version.
 
 Nuisance parameters
@@ -171,9 +171,9 @@ data, before the fit, and keep it fixed:
   :math:`\kappa_j = \bar r_j^2 / (\sigma_j^2 - \bar x_j)` with the mean
   :math:`\bar x_j` and the variance :math:`\sigma_j^2` of the feature, clipped to
   :math:`[0.01, 500]`.
-- ``beta`` and ``sigmoid_beta``: maximum likelihood with the fixed-point iteration of
+- ``beta`` and ``beta_sigmoid``: maximum likelihood with the fixed-point iteration of
   Minka, from a method of moments start.
-- ``gamma`` and ``log_shape_gamma``: maximum likelihood of the shape :math:`a_j` with Newton's method, and the
+- ``gamma`` and ``gamma_logshape``: maximum likelihood of the shape :math:`a_j` with Newton's method, and the
   rate :math:`\nu_j = a_j / \bar x_j`.
 - ``lognormal``: the standard deviation of :math:`\log x`.
 
@@ -192,7 +192,7 @@ with :math:`L_i = \sum_j x_{ij}` the total counts of the cell. It can be applied
 of two ways:
 
 - ``"normalize"`` fits GLMPCA on :math:`x_{ij} / s_i`. It is available for
-  ``poisson``, ``negative_binomial``, ``gamma``, ``log_shape_gamma`` and ``lognormal``.
+  ``poisson``, ``negative_binomial``, ``gamma``, ``gamma_logshape`` and ``lognormal``.
 - ``"offset"`` keeps the counts in the likelihood and adds :math:`\log s_i` to the
   parameters of the cell:
 

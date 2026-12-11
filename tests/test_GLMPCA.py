@@ -6,8 +6,8 @@
 Each layer of ``glmpca_sim_k5_100x100_sp0.1.h5ad`` was simulated from the true
 scores ``obsm['X_true']`` and loadings ``varm['V_true']`` with the family it is
 named after. (bernoulli = ``success`` / ``total``;
-``beta`` fitted with standard and ``sigmoid_beta``;
-``gamma`` fitted with standard and ``log_shape_gamma``).
+``beta`` fitted with standard and ``beta_sigmoid``;
+``gamma`` fitted with standard and ``gamma_logshape``).
 Simulation parameters stored in ``uns['sim_params']`` are passed here as
 fixed family parameters.
 """
@@ -45,12 +45,12 @@ FAMILIES = [
     "poisson",
     "negative_binomial",
     "bernoulli",
-    "sigmoid_beta",
+    "beta_sigmoid",
     "gamma",
-    "log_shape_gamma",
+    "gamma_logshape",
     "lognormal",
 ]
-LAYER = {"sigmoid_beta": "beta", "log_shape_gamma": "gamma"}
+LAYER = {"beta_sigmoid": "beta", "gamma_logshape": "gamma"}
 
 
 @pytest.fixture(scope="module")
@@ -73,7 +73,7 @@ def sample(family: GLMFamily) -> torch.Tensor:
         return torch.poisson(torch.full(shape, 3.0))
     if family is GLMFamily.bernoulli:
         return torch.bernoulli(torch.full(shape, 0.4))
-    if family in {GLMFamily.beta, GLMFamily.sigmoid_beta}:
+    if family in {GLMFamily.beta, GLMFamily.beta_sigmoid}:
         return torch.rand(shape) * 0.8 + 0.1
     return torch.rand(shape) + 0.5
 
@@ -314,10 +314,10 @@ def family_input(sim: ad.AnnData, family: str) -> tuple[ad.AnnData, dict, str | 
     params = {
         "negative_binomial": {"r": float(p["nb_r"])},
         "beta": {"nu": float(p["beta_nu"])},
-        "sigmoid_beta": {"nu": float(p["beta_nu"])},
+        "beta_sigmoid": {"nu": float(p["beta_nu"])},
         # per-feature parameters are 1-D tensors (ExponentialFamily convention)
         "gamma": {"nu": torch.tensor(sim.var["gamma_rate"].to_numpy(np.float32))},
-        "log_shape_gamma": {
+        "gamma_logshape": {
             "nu": torch.tensor(sim.var["gamma_rate"].to_numpy(np.float32))
         },
         "lognormal": {"nu": float(p["lognormal_nu"])},

@@ -18,10 +18,10 @@ from sincei.tools.ExponentialFamily import (
     Beta,
     Gamma,
     Gaussian,
-    LogShapeGamma,
+    GammaLogShape,
     NegativeBinomial,
     Poisson,
-    SigmoidBeta,
+    BetaSigmoid,
 )
 
 if TYPE_CHECKING:
@@ -65,9 +65,9 @@ def test_poisson_log_pmf_matches_scipy() -> None:
     ("family", "thetas", "mean"),
     [
         (Beta, torch.linspace(0.01, 0.99, 10), lambda theta: theta),
-        (SigmoidBeta, torch.logit(torch.linspace(0.01, 0.99, 10)), torch.sigmoid),
+        (BetaSigmoid, torch.logit(torch.linspace(0.01, 0.99, 10)), torch.sigmoid),
     ],
-    ids=["beta", "sigmoid_beta"],
+    ids=["beta", "beta_sigmoid"],
 )
 def test_beta_log_pdf_matches_scipy(
     family: type[Beta],
@@ -92,9 +92,9 @@ def test_beta_log_pdf_matches_scipy(
     ("family", "thetas", "shape"),
     [
         (Gamma, torch.logspace(-5, 3, 50), lambda theta: theta + 1),
-        (LogShapeGamma, torch.log1p(torch.logspace(-5, 3, 50)), torch.exp),
+        (GammaLogShape, torch.log1p(torch.logspace(-5, 3, 50)), torch.exp),
     ],
-    ids=["gamma", "log_shape_gamma"],
+    ids=["gamma", "gamma_logshape"],
 )
 def test_gamma_pdf_matches_scipy(
     family: type[Gamma],
