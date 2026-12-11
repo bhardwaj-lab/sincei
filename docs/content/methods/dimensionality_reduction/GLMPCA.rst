@@ -87,8 +87,7 @@ GLMPCA finds the :math:`V` and :math:`\mu` that minimize the cost:
 The loadings :math:`V` are on the Stiefel manifold, the set of :math:`P \times K`
 matrices with orthonormal columns.
 
-This formulation has these advantages over the factorization
-:math:`\hat\Theta = \mathbf{1}\mu^\top + U V^\top` with free :math:`U`:
+Compared to other GLM-PCA methods, our formulation has these advantages:
 
 - **Few parameters**: the model learns only :math:`V` and :math:`\mu`
   (:math:`P\,K + P` values). The number of parameters does not increase with the
@@ -98,9 +97,12 @@ This formulation has these advantages over the factorization
   need a new fit.
 - **Stochastic optimization**: the cost is a sum over cells, and every cell depends
   only on :math:`V` and :math:`\mu`. Thus, mini-batches of cells give unbiased
-  gradients, and GLMPCA scales to large datasets.
+  gradients, allowing GLMPCA to scale to large datasets.
 - **No derivations**: a new distribution needs only its likelihood and
   :math:`g^{-1}`. Automatic differentiation computes the gradients.
+- **Sparse input**: to avoid densifying the sparse matrices, we substitute the constant
+  saturated parameters for all zero-elements and only use the non-zero elements for
+  fitting. This keeps the computation and memory proportional to the number of non-zeros.
 
 Truncation of the saturated parameters
 --------------------------------------
@@ -135,7 +137,7 @@ values:
      - logit of the probability
      - :math:`\operatorname{clip}(\operatorname{logit} x, -4, 4)`
    * - ``gamma``
-     - shape :math:`\theta + 1`, rate :math:`\nu_j`
+     - shape ç, rate :math:`\nu_j`
      - :math:`\psi^{-1}\big(\log(\nu_j x)\big) - 1`
    * - ``lognormal``
      - mean of :math:`\log x`, standard deviation :math:`\nu_j`
@@ -147,48 +149,39 @@ values:
    * - ``sigmoid_beta``
      - logit of the mean, concentration :math:`\nu_j`
      - :math:`\operatorname{logit}` of the ``beta`` root
+   * - ``log_shape_gamma``
+     - :math:`\log` shape, rate :math:`\nu_j`
+     - :math:`\log \psi^{-1}\big(\log(\nu_j x)\big)`
 
-:math:`\psi` is the digamma function. ``sigmoid_beta`` is a ``beta`` distribution
-with the mean :math:`\sigma(\theta)`, so :math:`\theta` has no bounds. With ``beta``,
-the projection can move the mean out of :math:`(0, 1)`.
+:math:`\psi` is the `digamma function<https://mathworld.wolfram.com/DigammaFunction.html>`_.
+
+To avoid the projection to move :math:`\theta` out of bounds for the
+``beta`` and ``gamma`` distributions, we provide the unconstrained
+versions of the two (``sigmoid_beta``, and ``log_shape_gamma``) which we
+recommend over their cannonical version.
 
 Nuisance parameters
 ~~~~~~~~~~~~~~~~~~~
 
 Some families have one more parameter for each feature, shown with the index
-:math:`j` in the table. GLMPCA estimates it once from the column statistics of the
-data, before the fit, and keeps it fixed:
+:math:`j` in the table. GLMPCA can estimate it once from the column statistics of the
+data, before the fit, and keep it fixed:
 
 - ``negative_binomial``: method of moments,
-  :math:`\kappa_j = \bar x_j^2 / (\sigma_j^2 - \bar x_j)` with the mean
+  :math:`\kappa_j = \bar r_j^2 / (\sigma_j^2 - \bar x_j)` with the mean
   :math:`\bar x_j` and the variance :math:`\sigma_j^2` of the feature, clipped to
-  :math:`[0.1, 500]`.
+  :math:`[0.01, 500]`.
 - ``beta`` and ``sigmoid_beta``: maximum likelihood with the fixed-point iteration of
   Minka, from a method of moments start.
-- ``gamma``: maximum likelihood of the shape :math:`a_j` with Newton's method, and the
+- ``gamma`` and ``log_shape_gamma``: maximum likelihood of the shape :math:`a_j` with Newton's method, and the
   rate :math:`\nu_j = a_j / \bar x_j`.
 - ``lognormal``: the standard deviation of :math:`\log x`.
 
-Sparse data
------------
-
-:math:`g^{-1}` is applied to every entry separately. Thus, all zeros of feature
-:math:`j` have the same saturated parameter :math:`\theta^0_j = g^{-1}(0)`. sincei
-writes the saturated parameters of sparse data as:
-
-.. math::
-
-   \tilde\Theta = \mathbf{1}\,(\theta^0)^\top + \Delta
-
-where :math:`\Delta` is sparse and has the non-zeros of :math:`X`. The scores are then:
-
-.. math::
-
-   U = \mathbf{1}\,(\theta^0 - \mu)^\top V + \Delta V
-
-This calculation is exact for all families. It costs :math:`O(\mathrm{nnz}\,K)`
-and not :math:`O(N\,P\,K)`. GLMPCA never makes the full matrix dense: it reads
-cells in chunks.
+Note that for sparse, single-cell data the estimation of these parameters could be noisy.
+Therefore, we recommend the use of a global parameter wherever possible. For example,
+Lause et. al showed that a global inverse-dispersion ``r`` works well for scRNA-seq
+data :footcite:t:`lause2021`, which we recommend as default for the ``negative_binomial``
+family.
 
 Sequencing depth correction
 ---------------------------
@@ -199,7 +192,7 @@ with :math:`L_i = \sum_j x_{ij}` the total counts of the cell. It can be applied
 of two ways:
 
 - ``"normalize"`` fits GLMPCA on :math:`x_{ij} / s_i`. It is available for
-  ``poisson``, ``negative_binomial``, ``gamma`` and ``lognormal``.
+  ``poisson``, ``negative_binomial``, ``gamma``, ``log_shape_gamma`` and ``lognormal``.
 - ``"offset"`` keeps the counts in the likelihood and adds :math:`\log s_i` to the
   parameters of the cell:
 
@@ -216,14 +209,14 @@ Optimization
 ------------
 
 **Initialization.** The intercept starts at the saturated parameter of the column
-means, :math:`\mu_0 = g^{-1}(\bar{x})`, with :math:`\bar x_j` the mean of feature :math:`j`. This is the maximum likelihood intercept
-when :math:`T(x) = x`. The loadings start with a randomized SVD of
-:math:`\tilde\Theta - \mathbf{1}\mu_0^\top` on a random set of up to 8,192 cells
+means, :math:`\mu_0 = g^{-1}(\bar{x})`, with :math:`\bar x_j` the mean of feature :math:`j`.
+This is the maximum likelihood intercept when :math:`T(x) = x`. The loadings start with a
+randomized SVD of :math:`\tilde\Theta - \mathbf{1}\mu_0^\top` on a random set of cells
 (``init="spectral"``).
 
 **Riemannian Adam (default).** The loadings :math:`V` are a parameter on the Stiefel
 manifold, and the optimizer is Riemannian Adam (geoopt). Every step uses a
-mini-batch of cells (1,024 by default), and a retraction keeps :math:`V` orthonormal.
+mini-batch of cells (see below), and a retraction keeps :math:`V` orthonormal.
 The learning rate of :math:`V` is :math:`0.5 / \sqrt{P}` (default) because the entries
 of an orthonormal :math:`V` are of order :math:`1/\sqrt{P}`. When the mean cost per
 entry does not decrease for some epochs, the learning rate decreases by ``gamma`` (0.5
@@ -231,59 +224,31 @@ by default). The fit stops at the fourth plateau or after 100 epochs. If the cos
 becomes infinite or NaN, the fit starts again with a smaller learning rate.
 
 **L-BFGS.** With ``optimizer="lbfgs"``, GLMPCA minimizes the full cost with L-BFGS
-and a strong Wolfe line search. It writes :math:`V = \operatorname{qf}(Y)`, the QR
-retraction of a free matrix :math:`Y`. The gradients are exact, and there is no
-learning rate. Use it for up to approximately :math:`10^5` cells, or with
-``fit_mode="subsample"``.
+and a strong Wolfe line search, and requires no tuning of the learning rate. It
+writes :math:`V = \operatorname{qf}(Y)`, the QR retraction of a free matrix :math:`Y`.
+We recommend using it for smaller dataset (up to approx. `50K` cells, or with ``fit_mode="subsample"``.
 
-**Fit modes.** ``fit_mode`` selects the cells of each step: ``"minibatch"``
-(default), ``"exact"`` (all cells in each step), or ``"subsample"`` (a fit on a
-random set of cells, then a projection of all cells).
-
-Whitening of the components
----------------------------
-
-The cost depends only on the subspace :math:`V V^\top`. Thus, a rotation
-:math:`V Q` with an orthogonal :math:`Q \in \mathbb{R}^{K \times K}` gives the same
-cost. After the fit, sincei
-selects the rotation that makes the scores uncorrelated, as in PCA. It computes the
-eigendecomposition of the Gram matrix of the scores:
-
-.. math::
-
-   U^\top U = Q\,\Lambda\,Q^\top
-
-and replaces :math:`V` with :math:`V Q`, with the eigenvalues in decreasing order.
-The first component then has the largest variance, and the singular values are
-:math:`\sqrt{\Lambda}`.
+**Fit modes.** ``fit_mode`` selects the cells to use for fitting: ``"minibatch"``
+(default) uses 1,024 cells by default, ``"exact"`` uses all cells in each step.
+``"subsample"`` allows fitting on a random set of cells, then a projection of all cells
+(using our out-of-sample projection).
 
 Space and time complexity
 -------------------------
 
-With :math:`N` cells, :math:`P` features, :math:`\mathrm{nnz}` non-zero entries,
-:math:`K` components, mini-batches of :math:`b` cells and :math:`E` epochs:
+For sparse input (anndata) with :math:`N` cells, :math:`P` features,
+:math:`\mathrm{nnz}` non-zero entries, :math:`K` components, mini-batches of
+:math:`b` cells:
 
-- **Scores**: :math:`O(\mathrm{nnz}\,K)` for sparse data. :math:`O(N\,P\,K)` for
-  dense data.
-- **Cost and gradients**: the likelihood includes every entry, zeros included. Thus,
-  every epoch must compute :math:`\hat\Theta = \mathbf{1}\mu^\top + U V^\top` for all
-  :math:`N\,P` entries: :math:`O(N\,P\,K)` time. With ``feature_subsample``, each step
-  uses only a random fraction :math:`f` of the features: :math:`O(N\,f\,P\,K)`.
-- **Retraction**: each step keeps :math:`V` on the Stiefel manifold with an SVD or
-  QR step of :math:`O(P\,K^2)`. There are :math:`N / b` steps per epoch.
-- **Total fit time**: :math:`O\big(E\,(N\,P\,K + (N/b)\,P\,K^2)\big)` with
-  Riemannian Adam. The initialization adds a randomized SVD on up to 8,192 cells, and
-  the whitening adds :math:`O(\mathrm{nnz}\,K + N\,K^2 + K^3)`.
-- **Memory**: :math:`O(P\,K)` for :math:`V`, :math:`\mu` and the optimizer state,
-  plus one dense chunk of cells (at most :math:`5 \times 10^7` values, approximately
-  200 MB in float32). The saturated parameters are cached: :math:`O(\mathrm{nnz})`
-  for sparse data, or :math:`O(N\,P)` for dense data if they fit in 4 GB. The full
-  matrix never becomes dense.
-- **Projection of new cells**: :math:`O(\mathrm{nnz}\,K)`, with no new fit.
+- **Fitting time**: spectral init -> dense reconstruction + scoring = :math:`O(K,P,D)` +
+  (:math:`O(b,P,D)` + :math:`O(nnz_b*d)`), where b=1024 (cells per batch). This is then
+  multiplied by number of batches and `E` epochs (upto 100).
 
-The fit time increases with :math:`N\,P` and not with :math:`\mathrm{nnz}`. Thus,
-GLMPCA is slower than LSA on sparse data, but it gives the exact likelihood of each
-entry. The chunks of a pass can run in parallel on ``n_jobs`` threads, or on a GPU.
+- **Transform/projection time**: :math:`O(\mathrm{nnz}\,K)`.
+
+- **Memory**: :math:`O(nnz + P*K + c*P)` where `c` is the number of cells loaded in memory per chunk.
+The chunks of a pass can run in parallel on ``n_jobs`` threads, or on a GPU, decreasing total
+user time. Chunks are split up to ``n_jobs`` ways, so peak memory stays proportional to one chunk.
 
 References
 ----------
