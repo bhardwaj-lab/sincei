@@ -652,7 +652,14 @@ class GLMPCA:
                 for k, v in fam.family_statistics(Xd).items():
                     stats[k] = stats.get(k, 0) + v
         if fam.needs_family_statistics():
-            fam.initialize_family_parameters_from_statistics(stats, len(idx))
+            mean_inv_sf = (
+                float(np.mean(1.0 / self.size_factors_[data.cells[idx]]))
+                if self.depth_correction == "offset"
+                else 1.0
+            )
+            fam.initialize_family_parameters_from_statistics(
+                stats, len(idx), mean_inv_sf=mean_inv_sf
+            )
         fam.to(self.device, self.dtype)
         if data.W is not None:
             n_eff = wsum.clamp_min(1e-12)

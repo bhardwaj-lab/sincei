@@ -161,7 +161,7 @@ class ExponentialFamily:
         return {}
 
     def initialize_family_parameters_from_statistics(
-        self, stats: dict[str, torch.Tensor], n: int
+        self, stats: dict[str, torch.Tensor], n: int, mean_inv_sf: float = 1.0
     ) -> None:
         """Sets nuisance parameters from accumulated column sums over ``n`` rows."""
 
@@ -276,13 +276,16 @@ class NegativeBinomial(Poisson):
         return {"s1": X.sum(0), "s2": (X * X).sum(0)}
 
     def initialize_family_parameters_from_statistics(
-        self, stats: dict[str, torch.Tensor], n: int
+        self, stats: dict[str, torch.Tensor], n: int, mean_inv_sf: float = 1.0
     ) -> None:
         m = stats["s1"] / n
-        v = stats["s2"] / n - m**2
+        v = (stats["s2"] - (stats["s1"] ** 2) / n) / max(n - 1, 1)
         r_max = self.family_params["r_max"]
+        m_scaled = m * mean_inv_sf
         r = torch.where(
-            v > m, m**2 / (v - m).clamp_min(1e-12), torch.full_like(m, r_max)
+            v > m_scaled,
+            m**2 / (v - m_scaled).clamp_min(1e-12),
+            torch.full_like(m, r_max),
         )
         self.family_params["r"] = r.clamp(self.family_params["r_min"], r_max).float()
 
@@ -359,7 +362,7 @@ class Beta(ExponentialFamily):
         }
 
     def initialize_family_parameters_from_statistics(
-        self, stats: dict[str, torch.Tensor], n: int
+        self, stats: dict[str, torch.Tensor], n: int, mean_inv_sf: float = 1.0
     ) -> None:
         m = stats["s1"] / n
         v = (stats["s2"] / n - m**2).clamp_min(1e-12)
@@ -436,7 +439,7 @@ class Gamma(ExponentialFamily):
         return {"s1": X.sum(0), "slx": X.log().sum(0)}
 
     def initialize_family_parameters_from_statistics(
-        self, stats: dict[str, torch.Tensor], n: int
+        self, stats: dict[str, torch.Tensor], n: int, mean_inv_sf: float = 1.0
     ) -> None:
         mean = stats["s1"] / n
         s = (torch.log(mean) - stats["slx"] / n).clamp_min(1e-10)
@@ -497,7 +500,7 @@ class LogNormal(ExponentialFamily):
         return {"s1": lx.sum(0), "s2": (lx * lx).sum(0)}
 
     def initialize_family_parameters_from_statistics(
-        self, stats: dict[str, torch.Tensor], n: int
+        self, stats: dict[str, torch.Tensor], n: int, mean_inv_sf: float = 1.0
     ) -> None:
         var = (stats["s2"] - stats["s1"] ** 2 / n) / max(n - 1, 1)
         self.family_params["nu"] = var.clamp_min(1e-8).sqrt().float()
