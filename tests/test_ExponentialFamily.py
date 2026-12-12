@@ -16,12 +16,12 @@ import torch
 from sincei.tools.ExponentialFamily import (
     Bernoulli,
     Beta,
+    BetaSigmoid,
     Gamma,
-    Gaussian,
     GammaLogShape,
+    Gaussian,
     NegativeBinomial,
     Poisson,
-    BetaSigmoid,
 )
 
 if TYPE_CHECKING:

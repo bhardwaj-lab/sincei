@@ -51,23 +51,25 @@ class ExponentialFamily:
     A subclass can be created with the following ingredients:
 
     1. The probability distribution, parametrized in either of the two following ways:
+
        - ``torch_distribution(theta)``: which returns a ``torch.distributions`` object
          parametrised by theta (preferred: exact log-likelihood incl. base measure,
          nothing to derive), or
        - The following methods, defined based on the distribution of choice
          (same notation as in Mourragui et al, 2023):
-            - "sufficient_statistics" (:math:`T`)
-            - "natural_parametrization" (:math:`\eta`)
-            - "log_partition" (:math:`A`)
-            - "base_measure" can be added for the sake of completeness, but is not
-                necessary for running GLM-PCA.
+
+         - "sufficient_statistics" (:math:`T`)
+         - "natural_parametrization" (:math:`\eta`)
+         - "log_partition" (:math:`A`)
+         - "base_measure" can be added for the sake of completeness, but is not
+           necessary for running GLM-PCA.
 
     2. invert_g, the parametrisation of element-wise saturated parameters from
-                 input data (:math:`g^{-1}`)
+       input data (:math:`g^{-1}`)
 
     3. Optional: per-feature nuisance parameters (e.g. dispersion) listed in
-    ``nuisance_params`` and estimated from streamed column sums
-    (``family_statistics`` / ``initialize_family_parameters_from_statistics``).
+       ``nuisance_params`` and estimated from streamed column sums
+       (``family_statistics`` / ``initialize_family_parameters_from_statistics``).
 
     Convention: any 1-D tensor in ``family_params`` holds one value per feature,
     which lets the driver subset features generically (``subset_features``).

@@ -153,7 +153,7 @@ values:
      - :math:`\log` shape, rate :math:`\nu_j`
      - :math:`\log \psi^{-1}\big(\log(\nu_j x)\big)`
 
-:math:`\psi` is the `digamma function<https://mathworld.wolfram.com/DigammaFunction.html>`_.
+:math:`\psi` is the `digamma function <https://mathworld.wolfram.com/DigammaFunction.html>`_.
 
 To avoid the projection to move :math:`\theta` out of bounds for the
 ``beta`` and ``gamma`` distributions, we provide the unconstrained
@@ -180,7 +180,7 @@ data, before the fit, and keep it fixed:
 Note that for sparse, single-cell data the estimation of these parameters could be noisy.
 Therefore, we recommend the use of a global parameter wherever possible. For example,
 Lause et. al showed that a global inverse-dispersion ``r`` works well for scRNA-seq
-data :footcite:t:`lause2021`, which we recommend as default for the ``negative_binomial``
+data :footcite:t:`Lause2021Analytic`, which we recommend as default for the ``negative_binomial``
 family.
 
 Sequencing depth correction
@@ -247,6 +247,7 @@ For sparse input (anndata) with :math:`N` cells, :math:`P` features,
 - **Transform/projection time**: :math:`O(\mathrm{nnz}\,K)`.
 
 - **Memory**: :math:`O(nnz + P*K + c*P)` where `c` is the number of cells loaded in memory per chunk.
+
 The chunks of a pass can run in parallel on ``n_jobs`` threads, or on a GPU, decreasing total
 user time. Chunks are split up to ``n_jobs`` ways, so peak memory stays proportional to one chunk.
 
