@@ -3,8 +3,6 @@ Cargo.lock
 /target
 
 # Internal tests
-/tests/count_testdata
-/benchmarks
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
@@ -57,6 +55,7 @@ lcov.info
 
 # Sphinx documentation
 docs/_build/
+docs/jupyter_execute/
 
 # PyCharm
 .idea/
