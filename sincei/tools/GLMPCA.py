@@ -263,9 +263,10 @@ class _Data:
         return b
 
     def scores(self, V: torch.Tensor, mu: torch.Tensor, b: _Batch) -> torch.Tensor:
-        """U = (Theta_b - o [x != 0] - 1 mu^T) V
-        With 'offset': non-zeros are shifted by -o_i (= g^{-1}(x / s)
-                       for log-link families, and zeros stay at theta0.
+        """U = (Theta_b_off - 1 mu^T) V
+        With 'offset': smooth depth-scaled pseudocount map
+                       theta_off(x, s) = log(x / s + m0) = theta0 + softplus(delta - o_i)
+                       for non-zeros, while zeros stay at theta0 = log(m0).
         With 'weights': unobserved entries sit at mu, only observed rows of V enter.
         """
         if b.delta is not None:
@@ -274,24 +275,30 @@ class _Data:
                 if b.obs is None
                 else torch.sparse.mm(b.obs, (self.theta0 - mu)[:, None] * V)
             )
-            U = U + torch.sparse.mm(b.delta, V)
-            nz = torch.sparse_coo_tensor(
-                b.delta.indices(),
-                (b.delta.values() != 0).to(V.dtype),
-                b.delta.shape,
-                is_coalesced=True,
+            delta = b.delta
+            if b.o is not None:
+                vals = delta.values()
+                shifted = torch.nn.functional.softplus(vals - b.o[delta.indices()[0]])
+                delta = torch.sparse_coo_tensor(
+                    delta.indices(),
+                    torch.where(vals != 0, shifted, vals),
+                    delta.shape,
+                    check_invariants=False,
+                    is_coalesced=True,
+                )
+            return U + torch.sparse.mm(delta, V)
+        theta = (
+            b.theta
+            if b.o is None
+            else torch.where(
+                b.theta != self.theta0,
+                self.theta0
+                + torch.nn.functional.softplus(b.theta - self.theta0 - b.o[:, None]),
+                self.theta0,
             )
-        else:
-            T = b.theta - mu
-            U, nz = (T if b.obs is None else T * b.obs.to_dense()) @ V, None
-        if b.o is None:
-            return U
-        nzV = (
-            torch.sparse.mm(nz, V)
-            if nz is not None
-            else (b.theta != self.theta0).to(V.dtype) @ V
         )
-        return U - b.o[:, None] * nzV
+        T = theta - mu
+        return (T if b.obs is None else T * b.obs.to_dense()) @ V
 
 
 # =====================================================================================
@@ -885,7 +892,12 @@ class GLMPCA:
             if b.obs is not None:  # unobserved entries at mu0
                 Th = torch.where(b.obs.to_dense() > 0, Th, mu0)
             if b.o is not None:
-                Th = Th - b.o[:, None] * (Th != data.theta0)
+                Th = torch.where(
+                    Th != data.theta0,
+                    data.theta0
+                    + torch.nn.functional.softplus(Th - data.theta0 - b.o[:, None]),
+                    data.theta0,
+                )
             if b.obs is None:
                 mu0 = Th.mean(0)
             V0 = torch.svd_lowrank(Th - mu0, q=min(d + 10, *Th.shape), niter=4)[2][
