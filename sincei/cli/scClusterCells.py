@@ -63,17 +63,11 @@ def _parse_family_params(raw: str | None) -> dict[str, float | str] | None:
         if not entry:
             continue
         if ":" not in entry:
-            msg = (
-                f"Invalid --glmPCAfamilyParams entry {entry!r}; "
-                "expected '<param>:value'."
-            )
+            msg = f"Invalid parameter entry {entry!r}; expected '<param>:value'."
             raise typer.BadParameter(msg)
         key, val = (part.strip() for part in entry.split(":", 1))
         if not key or not val:
-            msg = (
-                f"Invalid --glmPCAfamilyParams entry {entry!r}; "
-                "expected '<param>:value'."
-            )
+            msg = f"Invalid parameter entry {entry!r}; expected '<param>:value'."
             raise typer.BadParameter(msg)
         try:
             params[key] = float(val)
@@ -318,6 +312,18 @@ def main(
             ),
         ),
     ] = None,
+    umap_params: Annotated[
+        str,
+        typer.Option(
+            "--UMAPparams",
+            metavar="PARAMS_UMAP",
+            rich_help_panel=_CLUSTERING,
+            help=(
+                "Override default parameters for preparing UMAP, using the format "
+                "'<param>:value;<param>:value' (e.g. 'min_dist:1.0;spread:1')."
+            ),
+        ),
+    ] = "min_dist:0.1;spread:5",
     cluster_resolution: Annotated[
         float,
         typer.Option(
@@ -517,13 +523,31 @@ def main(
 
     sc.pp.neighbors(adata, use_rep=reduction, n_neighbors=n_neighbors)
     sc.tl.leiden(adata, resolution=cluster_resolution)
-    sc.tl.paga(adata)
-    sc.pl.paga(adata, plot=False, threshold=0.1)
-    sc.tl.umap(adata, min_dist=0.1, spread=5, init_pos="paga")
-
-    adata.write_h5ad(out_file)
 
     if out_file_umap is not None:
+        umap_params_dict = _parse_family_params(umap_params)
+        PAGA_THRESHOLD = 0.1
+        logging.info(
+            r"Computing UMAP using PAGA-initialization (threshold=%s) "
+            "and parameters: %s",
+            str(PAGA_THRESHOLD),
+            umap_params,
+        )
+        sc.tl.paga(adata)
+        sc.pl.paga(adata, plot=False, threshold=PAGA_THRESHOLD)
+        sc.tl.umap(
+            adata,
+            min_dist=float(umap_params_dict["min_dist"]),
+            spread=float(umap_params_dict["spread"]),
+            init_pos="paga",
+        )
+        umap = pd.DataFrame(
+            adata.obsm["X_umap"],
+            index=adata.obs_names,
+            columns=pd.Index(["UMAP1", "UMAP2"]),
+        )
+        umap["cluster"] = adata.obs["leiden"]
+        # write .png output
         figure, axes = plt.subplots(
             figsize=(plot_width / CM_PER_INCH, plot_height / CM_PER_INCH)
         )
@@ -533,23 +557,23 @@ def main(
             f"Leiden clusters; resolution : {cluster_resolution}\n"
             f"{n_prin_comps} components | {n_neighbors} neighbors"
         )
-        axes.set_title(umap_title, fontsize=18, fontweight="bold")
-        axes.set_xlabel("UMAP1", fontsize=16)
-        axes.set_ylabel("UMAP2", fontsize=16)
+        axes.set_title(umap_title, fontsize=18)
+        axes.set_xlabel("UMAP1", fontsize=16, fontweight="bold")
+        axes.set_ylabel("UMAP2", fontsize=16, fontweight="bold")
 
-        figure.savefig(out_file_umap, dpi=dpi, format=plot_file_format.value)
-        plt.close(figure)
-
-        umap = pd.DataFrame(
-            adata.obsm["X_umap"],
-            index=adata.obs_names,
-            columns=pd.Index(["UMAP1", "UMAP2"]),
+        figure.savefig(
+            out_file_umap,
+            dpi=dpi,
+            format=plot_file_format.value,
         )
-        umap["cluster"] = adata.obs["leiden"]
+        plt.close(figure)
+        # write .tsv output
         umap.to_csv(
             Path(out_file_umap).with_suffix(".tsv"), sep="\t", index_label="Cell_ID"
         )
 
+    # write outuput
+    adata.write_h5ad(out_file)
     return 0
 
 
