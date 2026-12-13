@@ -135,9 +135,9 @@ values:
      - :math:`\log \max(x, 0.02)`
    * - ``bernoulli``
      - logit of the probability
-     - :math:`\operatorname{clip}(\operatorname{logit} x, -4, 4)`
+     - :math:`\operatorname{clip}(\operatorname{logit} x, -5, 5)`
    * - ``gamma``
-     - shape ç, rate :math:`\nu_j`
+     - shape, rate :math:`\nu_j`
      - :math:`\psi^{-1}\big(\log(\nu_j x)\big) - 1`
    * - ``lognormal``
      - mean of :math:`\log x`, standard deviation :math:`\nu_j`
@@ -168,7 +168,7 @@ Some families have one more parameter for each feature, shown with the index
 data, before the fit, and keep it fixed:
 
 - ``negative_binomial``: method of moments,
-  :math:`\kappa_j = \bar r_j^2 / (\sigma_j^2 - \bar x_j)` with the mean
+  :math:`\kappa_j = \bar x_j^2 / (\sigma_j^2 - \bar x_j)` with the mean
   :math:`\bar x_j` and the variance :math:`\sigma_j^2` of the feature, clipped to
   :math:`[0.01, 500]`.
 - ``beta`` and ``beta_sigmoid``: maximum likelihood with the fixed-point iteration of

@@ -265,7 +265,8 @@ class _Data:
     def scores(self, V: torch.Tensor, mu: torch.Tensor, b: _Batch) -> torch.Tensor:
         """U = (Theta_b_off - 1 mu^T) V
         With 'offset': smooth depth-scaled pseudocount map
-                       theta_off(x, s) = log(x / s + m0) = theta0 + softplus(delta - o_i)
+                       theta_off(x, s) = log(x / s + m0) =
+                       theta0 + softplus(delta - o_i)
                        for non-zeros, while zeros stay at theta0 = log(m0).
         With 'weights': unobserved entries sit at mu, only observed rows of V enter.
         """
@@ -600,7 +601,7 @@ class GLMPCA:
         self,
         X: DataInput,
         size_factors: np.ndarray | None = None,
-    ) -> bool:
+    ) -> GLMPCA:
         r"""Fits GLM-PCA on cells (rows) x features (columns). Accepts dense arrays,
         tensors, scipy sparse matrices and AnnData (including backed='r')."""
         t0 = time.time()
@@ -707,7 +708,7 @@ class GLMPCA:
             f"GLM-PCA fitted in {self.fit_time_:.1f}s, "
             f"cost/cell={self.training_cost_:.4f}"
         )
-        return True
+        return self
 
     def _check_fitted(self) -> tuple[torch.Tensor, torch.Tensor]:
         if self.saturated_loadings_ is None:

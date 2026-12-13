@@ -393,20 +393,18 @@ def test_backed_anndata_gives_the_in_memory_fit(
 def test_offset_scores_monotonicity() -> None:
     # Deeply sequenced cell (s_i > 1 / min_val = 50) where x=1 gives x/s < min_val:
     # smooth pseudocount map log(x / s + m0) must stay strictly > log(m0) for x=1.
-    X = torch.tensor(
-        [
-            [0.0, 100.0, 10.0, 50.0],
-            [1.0, 100.0, 10.0, 50.0],
-            [0.0, 1.0, 0.0, 0.0],
-            [1.0, 0.0, 0.0, 0.0],
-            [0.0, 0.0, 1.0, 0.0],
-        ]
-    )
+    X = torch.tensor([
+        [0.0, 100.0, 10.0, 50.0],
+        [1.0, 100.0, 10.0, 50.0],
+        [0.0, 1.0, 0.0, 0.0],
+        [1.0, 0.0, 0.0, 0.0],
+        [0.0, 0.0, 1.0, 0.0],
+    ])
     Xs = sparse.csr_matrix(X.numpy())
     model_off = GLMPCA(
         1, family="poisson", depth_correction="offset", max_iter=2, seed=0
     )
-    model_off.fit(X)
+    assert model_off.fit(X) is model_off
     # Force positive loadings on feature 0 so score equals theta_off[:, 0]
     with torch.no_grad():
         model_off.saturated_loadings_.copy_(torch.tensor([[1.0], [0.0], [0.0], [0.0]]))

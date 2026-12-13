@@ -53,6 +53,35 @@ def x_nbytes(path: str) -> int:
         )
 
 
+def _parse_family_params(raw: str | None) -> dict[str, float | str] | None:
+    """Parse ``'<param>:value;<param>:value'`` into a ``family_params`` dict."""
+    if not raw:
+        return None
+    params: dict[str, float | str] = {}
+    for raw_entry in raw.split(";"):
+        entry = raw_entry.strip()
+        if not entry:
+            continue
+        if ":" not in entry:
+            msg = (
+                f"Invalid --glmPCAfamilyParams entry {entry!r}; "
+                "expected '<param>:value'."
+            )
+            raise typer.BadParameter(msg)
+        key, val = (part.strip() for part in entry.split(":", 1))
+        if not key or not val:
+            msg = (
+                f"Invalid --glmPCAfamilyParams entry {entry!r}; "
+                "expected '<param>:value'."
+            )
+            raise typer.BadParameter(msg)
+        try:
+            params[key] = float(val)
+        except ValueError:
+            params[key] = val
+    return params or None
+
+
 DESCRIPTION = (
     "Cluster cells from a cell-by-feature matrix.\n\n"
     "``scClusterCells`` performs dimensionality reduction, Leiden clustering and "
@@ -196,6 +225,7 @@ def main(
                 "method. Only used with [bold yellow]glmPCA[/bold yellow].\n\n"
                 "One of: [bold yellow]gaussian[/bold yellow], "
                 "[bold yellow]poisson[/bold yellow], "
+                "[bold yellow]negative_binomial[/bold yellow], "
                 "[bold yellow]bernoulli[/bold yellow], "
                 "[bold yellow]lognormal[/bold yellow], "
                 "[bold yellow]beta_sigmoid[/bold yellow], "
@@ -203,6 +233,42 @@ def main(
             ),
         ),
     ] = GLMFamily.poisson,
+    glmpca_family_params: Annotated[
+        str | None,
+        typer.Option(
+            "--glmPCAfamilyParams",
+            metavar="PARAMS",
+            rich_help_panel=_GLMPCA,
+            help=(
+                "Override default family parameters for glmPCA using the format "
+                "'<param>:value;<param>:value' (e.g. 'r:10.0;min_val:0.01')."
+            ),
+        ),
+    ] = None,
+    glmpca_optimizer: Annotated[
+        str,
+        typer.Option(
+            "--glmPCAoptimizer",
+            rich_help_panel=_GLMPCA,
+            help=(
+                "Optimizer for glmPCA: [bold yellow]geoopt[/bold yellow] or "
+                "[bold yellow]lbfgs[/bold yellow]."
+            ),
+        ),
+    ] = "geoopt",
+    glmpca_subsample_ncells: Annotated[
+        int | None,
+        typer.Option(
+            "--glmPCAsubsample",
+            rich_help_panel=_GLMPCA,
+            help=(
+                "Number of cells to subsample for glmPCA fitting step. "
+                "If provided, the model is fit on this many cells, and "
+                "all input cells are transformed via out-of-sample projection. "
+                "By default, all input cells are used."
+            ),
+        ),
+    ] = None,
     # LDA options
     n_iterations: Annotated[
         int,
@@ -375,15 +441,42 @@ def main(
         elif method is DimRed.glmPCA:
             device = "cuda" if torch.cuda.is_available() else "cpu"
             logging.info("Running glmPCA on device: %s", device)
+            if glmpca_subsample_ncells is not None:
+                glmpca_fit_mode = "subsample"
+            else:
+                glmpca_fit_mode = (
+                    "exact" if glmpca_optimizer == "lbfgs" else "minibatch"
+                )
+                glmpca_subsample_ncells = None
             glmpca = GLMPCA(
                 n_pc=n_prin_comps,
                 family=glmpca_family,
+                family_params=_parse_family_params(glmpca_family_params),
+                optimizer=glmpca_optimizer,  # type: ignore[arg-type]
+                fit_mode=glmpca_fit_mode,  # type: ignore[arg-type]
+                n_cells_fit=glmpca_subsample_ncells,
                 device=device,
                 depth_correction=depth_correction,
             )
             adata.obsm[reduction] = glmpca.fit_transform(matrix).numpy()
             assert glmpca.saturated_loadings_ is not None
+            assert glmpca.saturated_intercept_ is not None
             adata.varm[reduction] = glmpca.saturated_loadings_.cpu().numpy()
+            adata.uns["glmpca"] = {
+                "family": glmpca_family.value,
+                "family_params": {
+                    k: v.cpu().numpy() if isinstance(v, torch.Tensor) else v
+                    for k, v in glmpca.exponential_family.family_params.items()
+                },
+                "saturated_intercept": glmpca.saturated_intercept_.cpu().numpy(),
+                "singular_values": (
+                    glmpca.singular_values_.cpu().numpy()
+                    if glmpca.singular_values_ is not None
+                    else None
+                ),
+                "training_cost": glmpca.training_cost_,
+                "depth_correction": depth_correction,
+            }
         elif method is DimRed.LSA:
             lsa = LSA(
                 n_pc=n_prin_comps + int(depth_correction == "drop"),
