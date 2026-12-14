@@ -64,6 +64,13 @@ conda activate sincei
 pip install --editable=git+https://github.com/bhardwaj-lab/sincei.git@develop#egg=sincei
 ```
 
+Or create a copy of this repository for local development:
+
+```bash
+git clone -b develop https://github.com/bhardwaj-lab/sincei.git
+uv pip install -e ./sincei
+```
+
 ## Usage
 
 **Get the tool list with `sincei --help`**
