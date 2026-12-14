@@ -46,7 +46,17 @@ The recommended way to install sincei is via bioconda:
 conda create -n sincei -c bioconda -c conda-forge sincei
 ```
 
-Alternatively, a development version can be installed via GitHub.
+### Building from source
+
+Alternatively, a development version can be built from source. 
+First, setup some standard [build tools](https://packages.debian.org/sid/build-essential) and [Rust](https://rust-lang.org/tools/install/):
+
+```bash
+sudo apt install build-essential cmake
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
+
+Now, build and install the development branch:
 
 ```bash
 conda create -n sincei -c conda-forge python=3.12 uv
