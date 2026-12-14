@@ -51,7 +51,7 @@ Alternatively, a development version can be installed via GitHub.
 ```bash
 conda create -n sincei -c conda-forge python=3.12 uv
 conda activate sincei
-uv pip install --editable=git+https://github.com/bhardwaj-lab/sincei.git@develop#egg=sincei
+pip install --editable=git+https://github.com/bhardwaj-lab/sincei.git@develop#egg=sincei
 ```
 
 ## Usage
