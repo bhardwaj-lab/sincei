@@ -537,11 +537,18 @@ class GLMPCA:
         if self.depth_correction is None:
             return None
         if size_factors is None:
-            raw = _Data(X, self.device, self.dtype, self.chunk_size)
-            lib = np.concatenate([
-                np.asarray(raw.rows(c).sum(1)).ravel()
-                for c in raw.chunks(np.arange(raw.n))
-            ])
+            backed = isinstance(X, ad.AnnData) and X.isbacked
+            M = X.X if isinstance(X, ad.AnnData) else X
+            if backed:
+                step = max(1, min(self.chunk_size, MAX_CHUNK_ENTRIES // M.shape[1]))
+                lib = np.concatenate([
+                    np.asarray(M[s : s + step].sum(1, dtype=np.float64)).ravel()
+                    for s in range(0, M.shape[0], step)
+                ])
+            elif isinstance(M, torch.Tensor):
+                lib = M.detach().cpu().double().sum(1).numpy()
+            else:
+                lib = np.asarray(M.sum(1, dtype=np.float64)).ravel()
             if train:
                 self.lib_median_ = float(np.median(lib[lib > 0]))
             size_factors = lib / self.lib_median_
@@ -641,24 +648,76 @@ class GLMPCA:
         if self.depth_correction == "offset":
             n_eff = float(self.size_factors_[data.cells[idx]].sum())
         wsum = torch.zeros(data.p, dtype=torch.float64, device=self.device)
-        for sub in data.chunks(idx):
-            Xd = data.dense(data.rows(sub))
-            if data.W is None:
-                colsum += Xd.double().sum(0)
-            else:  # weighted column means over the observed entries
-                Wd = data.dense(data.W[sub]).double()
-                colsum += (Wd * Xd).sum(0)
-                wsum += Wd.sum(0)
-            if self.depth_correction == "offset":  # nuisance parameters from X / s
-                Xd = (
-                    Xd
-                    / torch.as_tensor(self.size_factors_[data.cells[sub]]).to(Xd)[
-                        :, None
-                    ]
+        need_stats = fam.needs_family_statistics()
+        if data.sparse:
+            f0 = (
+                fam.family_statistics(
+                    torch.zeros(1, 1, device=self.device, dtype=self.dtype)
                 )
-            if fam.needs_family_statistics():
-                for k, v in fam.family_statistics(Xd).items():
-                    stats[k] = stats.get(k, 0) + v
+                if need_stats
+                else {}
+            )
+            stats = {
+                k: torch.zeros(data.p, dtype=torch.float64, device=self.device)
+                for k in f0
+            }
+            for sub in data.chunks(idx):
+                Xc = data.rows(sub)
+                if data.W is None:
+                    colsum += torch.as_tensor(
+                        np.asarray(Xc.sum(0, dtype=np.float64)).ravel(),
+                        device=self.device,
+                    )
+                else:  # weighted column means over the observed entries
+                    Wc = data.W[sub]
+                    colsum += torch.as_tensor(
+                        np.asarray(Wc.multiply(Xc).sum(0, dtype=np.float64)).ravel(),
+                        device=self.device,
+                    )
+                    wsum += torch.as_tensor(
+                        np.asarray(Wc.sum(0, dtype=np.float64)).ravel(),
+                        device=self.device,
+                    )
+                if need_stats:
+                    for k, v0 in f0.items():
+                        stats[k].add_(v0.item() * Xc.shape[0])
+                    if Xc.nnz > 0:
+                        nz = Xc.data
+                        if self.depth_correction == "offset":
+                            inv = (1.0 / self.size_factors_[data.cells[sub]]).astype(
+                                np.float64
+                            )
+                            nz = nz.astype(np.float64) * np.repeat(
+                                inv, np.diff(Xc.indptr)
+                            )
+                        nz_t = torch.from_numpy(np.asarray(nz)).to(
+                            self.device, self.dtype
+                        )
+                        cols_t = torch.from_numpy(Xc.indices.astype(np.int64)).to(
+                            self.device
+                        )
+                        fnz = fam.family_statistics(nz_t.unsqueeze(0))
+                        for k, v0 in f0.items():
+                            stats[k].index_add_(0, cols_t, fnz[k] - v0)
+        else:
+            for sub in data.chunks(idx):
+                Xd = data.dense(data.rows(sub))
+                if data.W is None:
+                    colsum += Xd.double().sum(0)
+                else:  # weighted column means over the observed entries
+                    Wd = data.dense(data.W[sub]).double()
+                    colsum += (Wd * Xd).sum(0)
+                    wsum += Wd.sum(0)
+                if self.depth_correction == "offset":  # nuisance parameters from X / s
+                    Xd = (
+                        Xd
+                        / torch.as_tensor(self.size_factors_[data.cells[sub]]).to(Xd)[
+                            :, None
+                        ]
+                    )
+                if need_stats:
+                    for k, v in fam.family_statistics(Xd).items():
+                        stats[k] = stats.get(k, 0) + v
         if fam.needs_family_statistics():
             mean_inv_sf = (
                 float(np.mean(1.0 / self.size_factors_[data.cells[idx]]))
