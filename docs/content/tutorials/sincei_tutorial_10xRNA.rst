@@ -34,7 +34,7 @@ criteria, such as:
 - high number of PCR duplicates (filtered using `--duplicateFilter`)
 - high fraction of reads aligned to blacklisted regions (filtered using `--blacklist`)
 - high fraction of reads with poor mapping quality (filtered using `--minMappingQuality`)
-- vey high/low GC content of the aligned reads, indicating the reads were mostly aligned to
+- very high/low GC content of the aligned reads, indicating the reads were mostly aligned to
   low-complexity regions (filtered using `--GCcontentFilter`)
 - high level of secondary/supplementary alignments (filtered using `--samFlagExclude/Include`)
 
@@ -172,7 +172,7 @@ Below, we perform some basic filtering using :ref:`scCountQC`. We exclude the ce
 --------------------------------------
 
 While it is recommended to perform count QC separately for each replicate, the counts can now be
-combined into one file for more convenient for downstream analysis. We provide a tool
+combined into one file for more convenient downstream analysis. We provide a tool
 :ref:`scCombineCounts`, which can concatenate counts for cells based on common features (in
 ``multi-sample`` mode). It can also be used to concatenate different modalities based on a common
 set of cells (in ``multi-modal`` mode).
@@ -194,7 +194,7 @@ Concatenating the filtered cells for the 2 replicates results in a total of ~12K
 ------------------------------------------
 
 Finally, we will apply glmPCA to this data, assuming the data follows a poisson distribution (which
-is appropritate for scRNA-seq count data), we will reduce the dimensionality of the data to 20
+is appropriate for scRNA-seq count data), we will reduce the dimensionality of the data to 20
 principal components (the default), followed by a graph-based (Leiden) clustering of the output.
 
 .. code:: bash

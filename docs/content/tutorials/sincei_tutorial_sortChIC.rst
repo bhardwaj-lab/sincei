@@ -47,7 +47,7 @@ criteria, such as:
 - high number of PCR duplicates (filtered using `--duplicateFilter`)
 - high fraction of reads aligned to blacklisted regions (filtered using `--blacklist`)
 - high fraction of reads with poor mapping quality (filtered using `--minMappingQuality`)
-- vey high/low GC content of the aligned reads, indicating the reads were mostly aligned to
+- very high/low GC content of the aligned reads, indicating the reads were mostly aligned to
   low-complexity regions (filtered using `--GCcontentFilter`)
 - high level of secondary/supplementary alignments (filtered using `--samFlagExclude/Include`)
 
