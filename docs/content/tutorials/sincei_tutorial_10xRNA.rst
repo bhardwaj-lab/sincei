@@ -212,7 +212,7 @@ principal components (the default), followed by a graph-based (Leiden) clusterin
 (optional) Confirmation of clustering using metadata
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Below, we load this data in R and compare it to the cell metadata provided with our files to verify
+Below, we load this data in Python or R and compare it to the cell metadata provided with our files to verify
 that our clustering separates celltypes in a biologically meaningful way.
 
 We can color our UMAP output from :ref:`scClusterCells` with the cell-type
