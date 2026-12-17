@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "sincei"
-description = "A command-line toolkit for exploring single-cell (epi)genomics data."
+description = "Scalable cross-assay single-cell genomics analysis on a terminal"
 readme = "README.md"
 requires-python = ">=3.10, <3.13"
 dynamic = ["version"]
@@ -34,7 +34,7 @@ dependencies = [
     "polars",
     "igraph",
     "leidenalg",
-    "torch",
+    "torch<2.16",  # geoopt 0.5.1 needs torch.jit.script, removed in torch 2.16
     "geoopt",
     "tomotopy",
     "ruptures",
