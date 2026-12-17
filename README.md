@@ -6,15 +6,14 @@
   <img alt="Sincei logo" src="./docs/content/images/sincei-logo-light.png">
 </picture>
 
-## A command-line toolkit for exploring single-cell (epi)genomics
+## Scalable cross-assay single-cell genomics analysis on a terminal
 
-> [!IMPORTANT]
-> This is a pre-release version of sincei. It is much faster and memory efficient
-> than the original Python implementation, but still needs some more testing.
-> If you are curious to try it out you can install it by cloning this repository
+> This is a pre-release version of sincei, which is much faster and memory efficient
+> than the original Python implementation, but still under active development.
+> If you are curious to try it out, you can install it by cloning this repository
 > and build sincei using [maturin](https://github.com/pyo3/maturin):
 > ```
-> git clone -b rust_release https://github.com/bhardwaj-lab/sincei.git
+> git clone -b develop https://github.com/bhardwaj-lab/sincei.git
 > conda create -n sincei -c conda-forge python=3.12 uv maturin
 > conda activate sincei
 > maturin develop --release
@@ -31,9 +30,7 @@ sincei provides a flexible, easy-to-use command-line interface to work with sing
  - Create coverage files (bigwigs) for visualization.
  - Along with additional tools for visualization, and interpretation/annotation of cells.
 
-sincei is also part of the [scVerse ecosystem](https://scverse.org/), and it's command-line tools can easily be combined with other Python or R packages for further analysis.
-
-For details, please [**read our preprint**](https://www.biorxiv.org/content/10.1101/2024.07.27.605424v1) describing sincei.
+sincei is also part of the [scVerse ecosystem](https://scverse.org/), and it's command-line tools can easily be combined with other Python or R packages for further analysis, and we also provide a python API to create and work with `anndata` objects using sincei.
 
 ## [Full Documentation](http://sincei.rtfd.io/)
 
@@ -57,10 +54,6 @@ conda activate sincei
 uv pip install --editable=git+https://github.com/bhardwaj-lab/sincei.git@develop#egg=sincei
 ```
 
-### (Upcoming) Rust-backed Release
-
-For the daring and impatient, we have an upcoming release of sincei with significantly faster tools thanks to the Rust backend, currently under testing. We encourage you to install sincei from the [rust_release branch](https://github.com/bhardwaj-lab/sincei/tree/rust_release) and give it a try. If you encounter any errors, please let us know by opening an issue and continue using the stable version from pypi/bioconda. Thanks!
-
 ## Usage
 
 **Get the tool list with `sincei --help`**
@@ -73,8 +66,10 @@ scBulkCoverage -b file1.bam -g groupinfo.txt -o coverage
 
 ## Citation
 
+For details, please [**read our preprint**](https://www.biorxiv.org/content/10.1101/2024.07.27.605424v1) describing sincei.
+
 Please cite sincei as: "Bhardwaj V. , Mourragui, S. (2024) User-friendly exploration of epigenomic data in single cells using sincei. biorXiv. [doi: 10.1101/2024.07.27.605424](https://www.biorxiv.org/content/10.1101/2024.07.27.605424v1.full)"
 
 ## Questions and discussions
 
-To ask  a question related to sincei or start a new discussion, please use our [github discussions](https://github.com/vivekbhr/sincei/discussions).
+To ask  a question related to sincei or start a new discussion, please use our [github discussions](https://github.com/bhardwaj-lab/sincei/discussions).

@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "sincei"
-description = "A command-line toolkit for exploring single-cell (epi)genomics data."
+description = "Scalable cross-assay single-cell genomics analysis on a terminal"
 readme = "README.md"
 requires-python = ">=3.10, <3.13"
 dynamic = ["version"]
@@ -12,6 +12,7 @@ license = {file = "LICENCE.txt"}
 authors = [
     {name = "Vivek Bhardwaj"},
     {name = "Fernando Sancho Gómez"},
+    {name = "Soufiane Mourragui"},
 ]
 maintainers = [
     {name = "Vivek Bhardwaj", email = "v.bhardwaj@uu.nl"},
@@ -33,16 +34,14 @@ dependencies = [
     "polars",
     "igraph",
     "leidenalg",
-    "click",
-    "typer",
-    # for debug logging (referenced from the issue template)
-    "session-info",
-    # mctorch-lib calls torch.qr, which torch 2.14 removed.
-    "torch<2.14",
-    "mctorch-lib",
+    "torch<2.16",  # geoopt 0.5.1 needs torch.jit.script, removed in torch 2.16
+    "geoopt",
     "tomotopy",
     "ruptures",
     "tqdm",
+    "click",
+    "typer",
+    "session-info",
     ]
 
 [project.urls]
