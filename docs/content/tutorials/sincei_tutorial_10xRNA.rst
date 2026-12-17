@@ -17,7 +17,7 @@ Move into the test data folder and create an output directory:
 
    cd 10x_multiome_testdata
    # create dir
-   mkdir sincei_output/rna
+   mkdir -p sincei_output/rna
 
 Additionally, we will need a blacklist file to filter out reads aligned to known problematic regions
 of the human genome. This file and blacklists for other genome assemblies can be downloaded from the
