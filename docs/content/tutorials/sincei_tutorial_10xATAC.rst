@@ -8,7 +8,10 @@ workflow. Alternatively, the BAM file (tagged with cell barcodes) and peaks.bed 
 a custom mapping/peak calling workflow, and the list of filtered cell barcodes can be obtained using
 sincei (see the :doc:`parent tutorial <sincei_tutorial_10x>` for explanation).
 
-Define common bash variables:
+1. Prepare the working directory
+--------------------------------
+
+Move into the test data folder and create an output directory:
 
 .. code:: bash
 
@@ -190,7 +193,7 @@ Concatenating the filtered cells for the 2 replicates results in a total of ~12K
    # Combined cells: 2130
    # Combined features: 7399
 
-5. Dimensionality reduction and clustering
+6. Dimensionality reduction and clustering
 ------------------------------------------
 
 The tool :ref:`scClusterCells` provides a range of options to reduce the dimensionality of our count
@@ -334,7 +337,7 @@ data using **sincei**. This was done using only 1/23th of original data (chromos
 pre-processing steps, therefore the results should only improve with full data, better cell/region
 filtering and optimizing the analysis parameters.
 
-6. Creating bigwigs and visualizing signal on IGV
+7. Creating bigwigs and visualizing signal on IGV
 -------------------------------------------------
 
 For further exploration of data, it can be useful to create pseudo-bulk coverage files (bigwigs)
