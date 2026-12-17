@@ -157,9 +157,9 @@ appropriate metrics to filter out the unwanted cells/regions.
     # visualize output using multiQC
     multiqc sincei_output # see results in multiqc_report.html
 
-Below, we perform some basic filtering using :ref:`scCountQC`. We exclude cells with low or very
-high counts (using ``--filterRegionArgs``). We also exclude the regions detected in too few or too
-many cells (using ``--filterCellArgs``).
+Below, we perform some basic filtering using :ref:`scCountQC`. We exclude the regions detected in
+too few or too many cells (using ``--filterRegionArgs``). We also exclude cells with too few or too
+many detected regions (using ``--filterCellArgs``).
 
 .. code:: bash
 
