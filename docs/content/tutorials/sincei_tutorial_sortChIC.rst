@@ -338,7 +338,7 @@ will be at 2kb resolution.
 
     scPlotRegion -i sincei_output/scCounts_50kb_bins_filtered.h5ad \
         --region chr1:33250000-37450000 \
-        --hmapMax 10 \
+        --mapMax 10 \
         -o sincei_output/scPlotRegion_sortChIC.png
 
 .. image:: ./../images/scPlotRegion_sortChIC.png
