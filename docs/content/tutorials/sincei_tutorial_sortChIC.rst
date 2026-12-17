@@ -118,7 +118,7 @@ be counted as unique the start position of second mate is used in those cases.
         --extendReads \
         -bl ${blacklist} \
         -bc ${barcodes} \
-        -o sincei_output/scCounts_50kb_bins \
+        -o sincei_output/scCounts_50kb_bins.h5ad \
         --smartLabels \
         -b ${bamfiles}
     # Number of bins found: 3923
@@ -369,7 +369,7 @@ First, we produce a 2kb bin anndata of our dataset.
         --extendReads \
         -bl ${blacklist} \
         -bc ${barcodes} \
-        -o sincei_output/scCounts_2kb_bins \
+        -o sincei_output/scCounts_2kb_bins.h5ad \
         --smartLabels \
         -b ${bamfiles}
     # Number of bins found: 96883
