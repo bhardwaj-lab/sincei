@@ -8,13 +8,16 @@ workflow. Alternatively, the BAM file (tagged with cell barcodes) and peaks.bed 
 a custom mapping/peak calling workflow, and the list of filtered cell barcodes can be obtained using
 sincei (see the :doc:`parent tutorial <sincei_tutorial_10x>` for explanation).
 
-Define common bash variables:
+1. Prepare the working directory
+--------------------------------
+
+Move into the test data folder and create an output directory:
 
 .. code:: bash
 
    cd 10x_multiome_testdata
    # create dir
-   mkdir sincei_output/atac
+   mkdir -p sincei_output/atac
 
 Additionally, we will need a blacklist file to filter out reads aligned to known problematic regions
 of the human genome. This file and blacklists for other genome assemblies can be downloaded from the
@@ -34,7 +37,7 @@ criteria, such as:
 - high number of PCR duplicates (filtered using `--duplicateFilter`)
 - high fraction of reads aligned to blacklisted regions (filtered using `--blacklist`)
 - high fraction of reads with poor mapping quality (filtered using `--minMappingQuality`)
-- vey high/low GC content of the aligned reads, indicating the reads were mostly aligned to
+- very high/low GC content of the aligned reads, indicating the reads were mostly aligned to
   low-complexity regions (filtered using `--GCcontentFilter`)
 - high level of secondary/supplementary alignments (filtered using `--samFlagExclude/Include`)
 
@@ -75,7 +78,7 @@ counting.
 Below we aggregate the signal from single-cells, using the ``atac_peaks.bed`` file, which contains
 regions of local signal enrichment detected using the ``cellranger-arc`` workflow.
 
-Since we get a seperate peaks file from each replicate, we can run sincei on the union of the peaks
+Since we get a separate peaks file from each replicate, we can run sincei on the union of the peaks
 detected on each sample.
 
 If needed, we can use the same parameters as in :ref:`scFilterStats` to count only high quality reads
@@ -172,7 +175,7 @@ Below, we perform some basic filtering using :ref:`scCountQC`. We exclude the ce
 --------------------------------------
 
 While it is recommended to perform count QC separately for each replicate, the counts can now be
-combined into one file for more convenient for downstream analysis. We provide a tool
+combined into one file for more convenient downstream analysis. We provide a tool
 :ref:`scCombineCounts`, which can concatenate counts for cells based on common features (in
 ``multi-sample`` mode). It can also be used to concatenate different modalities based on a common
 set of cells (in ``multi-modal`` mode).
@@ -190,7 +193,7 @@ Concatenating the filtered cells for the 2 replicates results in a total of ~12K
    # Combined cells: 2130
    # Combined features: 7399
 
-5. Dimensionality reduction and clustering
+6. Dimensionality reduction and clustering
 ------------------------------------------
 
 The tool :ref:`scClusterCells` provides a range of options to reduce the dimensionality of our count
@@ -215,7 +218,7 @@ data.
 (optional) Confirmation of clustering using metadata
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Below, we load this data in R and compare it to the cell metadata provided with our files to verify
+Below, we load this data in Python or R and compare it to the cell metadata provided with our files to verify
 that our clustering separates celltypes in a biologically meaningful way.
 
 We can color our UMAP output from :ref:`scClusterCells` with the cell-type information from `Persad et.
@@ -334,7 +337,7 @@ data using **sincei**. This was done using only 1/23th of original data (chromos
 pre-processing steps, therefore the results should only improve with full data, better cell/region
 filtering and optimizing the analysis parameters.
 
-6. Creating bigwigs and visualizing signal on IGV
+7. Creating bigwigs and visualizing signal on IGV
 -------------------------------------------------
 
 For further exploration of data, it can be useful to create pseudo-bulk coverage files (bigwigs)

@@ -8,13 +8,16 @@ workflow. Alternatively, the BAM file (tagged with cell barcodes) and peaks.bed 
 a custom mapping/peak calling workflow, and the list of filtered cell barcodes can be obtained using
 sincei (see the :doc:`parent tutorial <sincei_tutorial_10x>` for explanation).
 
-Define common bash variables:
+1. Prepare the working directory
+--------------------------------
+
+Move into the test data folder and create an output directory:
 
 .. code:: bash
 
    cd 10x_multiome_testdata
    # create dir
-   mkdir sincei_output/rna
+   mkdir -p sincei_output/rna
 
 Additionally, we will need a blacklist file to filter out reads aligned to known problematic regions
 of the human genome. This file and blacklists for other genome assemblies can be downloaded from the
@@ -34,7 +37,7 @@ criteria, such as:
 - high number of PCR duplicates (filtered using `--duplicateFilter`)
 - high fraction of reads aligned to blacklisted regions (filtered using `--blacklist`)
 - high fraction of reads with poor mapping quality (filtered using `--minMappingQuality`)
-- vey high/low GC content of the aligned reads, indicating the reads were mostly aligned to
+- very high/low GC content of the aligned reads, indicating the reads were mostly aligned to
   low-complexity regions (filtered using `--GCcontentFilter`)
 - high level of secondary/supplementary alignments (filtered using `--samFlagExclude/Include`)
 
@@ -172,7 +175,7 @@ Below, we perform some basic filtering using :ref:`scCountQC`. We exclude the ce
 --------------------------------------
 
 While it is recommended to perform count QC separately for each replicate, the counts can now be
-combined into one file for more convenient for downstream analysis. We provide a tool
+combined into one file for more convenient downstream analysis. We provide a tool
 :ref:`scCombineCounts`, which can concatenate counts for cells based on common features (in
 ``multi-sample`` mode). It can also be used to concatenate different modalities based on a common
 set of cells (in ``multi-modal`` mode).
@@ -190,11 +193,11 @@ Concatenating the filtered cells for the 2 replicates results in a total of ~12K
    # Combined cells: 2130
    # Combined features: 31976
 
-5. Dimensionality reduction and clustering
+6. Dimensionality reduction and clustering
 ------------------------------------------
 
 Finally, we will apply glmPCA to this data, assuming the data follows a poisson distribution (which
-is appropritate for scRNA-seq count data), we will reduce the dimensionality of the data to 20
+is appropriate for scRNA-seq count data), we will reduce the dimensionality of the data to 20
 principal components (the default), followed by a graph-based (Leiden) clustering of the output.
 
 .. code:: bash
@@ -212,7 +215,7 @@ principal components (the default), followed by a graph-based (Leiden) clusterin
 (optional) Confirmation of clustering using metadata
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Below, we load this data in R and compare it to the cell metadata provided with our files to verify
+Below, we load this data in Python or R and compare it to the cell metadata provided with our files to verify
 that our clustering separates celltypes in a biologically meaningful way.
 
 We can color our UMAP output from :ref:`scClusterCells` with the cell-type
@@ -341,7 +344,7 @@ annotated pDC.
 This was done using basic pre-processing steps, therefore the results should only improve with 
 better cell/region filtering and optimizing the analysis parameters.
 
-6. Creating bigwigs and visualizing signal on IGV
+7. Creating bigwigs and visualizing signal on IGV
 -------------------------------------------------
 
 For further exploration of data, it can be useful to create pseudo-bulk coverage files (bigwigs)

@@ -53,7 +53,7 @@ Below is the structure of the output directory from the workflow:
 
 .. code:: bash
 
-   <output_di>/outs:
+   <output_dir>/outs:
    ├── analysis
    ├── atac_cut_sites.bigwig
    ├── atac_fragments.tsv.gz

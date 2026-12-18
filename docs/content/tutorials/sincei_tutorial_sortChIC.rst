@@ -47,7 +47,7 @@ criteria, such as:
 - high number of PCR duplicates (filtered using `--duplicateFilter`)
 - high fraction of reads aligned to blacklisted regions (filtered using `--blacklist`)
 - high fraction of reads with poor mapping quality (filtered using `--minMappingQuality`)
-- vey high/low GC content of the aligned reads, indicating the reads were mostly aligned to
+- very high/low GC content of the aligned reads, indicating the reads were mostly aligned to
   low-complexity regions (filtered using `--GCcontentFilter`)
 - high level of secondary/supplementary alignments (filtered using `--samFlagExclude/Include`)
 
@@ -118,7 +118,7 @@ be counted as unique the start position of second mate is used in those cases.
         --extendReads \
         -bl ${blacklist} \
         -bc ${barcodes} \
-        -o sincei_output/scCounts_50kb_bins \
+        -o sincei_output/scCounts_50kb_bins.h5ad \
         --smartLabels \
         -b ${bamfiles}
     # Number of bins found: 3923
@@ -157,9 +157,9 @@ appropriate metrics to filter out the unwanted cells/regions.
     # visualize output using multiQC
     multiqc sincei_output # see results in multiqc_report.html
 
-Below, we perform some basic filtering using :ref:`scCountQC`. We exclude cells with low or very
-high counts (using ``--filterRegionArgs``). We also exclude the regions detected in too few or too
-many cells (using ``--filterCellArgs``).
+Below, we perform some basic filtering using :ref:`scCountQC`. We exclude the regions detected in
+too few or too many cells (using ``--filterRegionArgs``). We also exclude cells with too few or too
+many detected regions (using ``--filterCellArgs``).
 
 .. code:: bash
 
@@ -226,7 +226,7 @@ anndata to the gene-level anndata.
 (optional) Validation of clustering using metadata
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Below, we load this data in R and compare it to the cell metadata provided with our files to verify
+Below, we load this data in Python or R and compare it to the cell metadata provided with our files to verify
 that our clustering separates celltypes in a biologically meaningful way.
 
 We can color our UMAP output from :ref:`scClusterCells` with the cell-type information based on
@@ -338,7 +338,7 @@ will be at 2kb resolution.
 
     scPlotRegion -i sincei_output/scCounts_50kb_bins_filtered.h5ad \
         --region chr1:33250000-37450000 \
-        --hmapMax 10 \
+        --mapMax 10 \
         -o sincei_output/scPlotRegion_sortChIC.png
 
 .. image:: ./../images/scPlotRegion_sortChIC.png
@@ -369,7 +369,7 @@ First, we produce a 2kb bin anndata of our dataset.
         --extendReads \
         -bl ${blacklist} \
         -bc ${barcodes} \
-        -o sincei_output/scCounts_2kb_bins \
+        -o sincei_output/scCounts_2kb_bins.h5ad \
         --smartLabels \
         -b ${bamfiles}
     # Number of bins found: 96883
