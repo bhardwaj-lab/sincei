@@ -322,6 +322,13 @@ class Beta(ExponentialFamily):
         m, nu = self._mean(theta), self._param("nu", theta)
         return td.Beta(m * nu, (1 - m) * nu, validate_args=False)
 
+    def fit_nll(self, X: torch.Tensor, theta: torch.Tensor) -> torch.Tensor:
+        # drops lgamma(nu), nu log(1 - x) and the base measure (nu is fixed)
+        m, nu = self._mean(theta), self._param("nu", theta)
+        a, b = m * nu, (1 - m) * nu
+        logit_x = torch.logit(self.clip_data(X))
+        return (torch.lgamma(a) + torch.lgamma(b) - a * logit_x).sum()
+
     def _saturated_mean(self, X: torch.Tensor) -> torch.Tensor:
         """Solves logit(x) + psi((1-m) nu) - psi(m nu) = 0 (decreasing in m) via
         bisection in z = logit(m), followed by bracketed Newton.
