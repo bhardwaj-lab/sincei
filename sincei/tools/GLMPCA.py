@@ -593,22 +593,35 @@ class GLMPCA:
         if not isinstance(X, ad.AnnData) or X.isbacked:
             msg = "weights_layer requires an in-memory AnnData."
             raise ValueError(msg)
-        W = sp.csr_matrix(X.layers[self.weights_layer], dtype=np.float64, copy=True)
+        W = sp.csr_matrix(X.layers[self.weights_layer])  # may share the layer's arrays
         W = W.T.tocsr() if self.sample_projection else W
-        W.eliminate_zeros()
-        if not np.isfinite(W.data).all() or (W.data < 0).any():
+        # NaN fails both comparisons
+        if not (W.data.min(initial=0) >= 0 and W.data.max(initial=0) < np.inf):
             msg = "weights must be finite and non-negative."
             raise ValueError(msg)
-        if (
-            sp.csr_matrix(data.M != 0).multiply(W != 0).nnz
-            != sp.csr_matrix(data.M != 0).nnz
-        ):
+        if not W.has_canonical_format or np.count_nonzero(W.data) < W.nnz:
+            W = W.copy()
+            W.sum_duplicates()
+            W.eliminate_zeros()
+        if not self._covers(W, data.M):
             msg = "X has non-zero entries where the weights are zero."
             raise ValueError(msg)
         if train:
-            self.weight_scale_ = float(W.data.mean())
-        W.data /= self.weight_scale_
-        return W[data.cells].astype(np.float32)
+            self.weight_scale_ = float(W.data.mean(dtype=np.float64))
+        vals = (W.data / np.float64(self.weight_scale_)).astype(np.float32)
+        W = sp.csr_matrix((vals, W.indices, W.indptr), shape=W.shape)
+        return W if data.n == W.shape[0] else W[data.cells]
+
+    @staticmethod
+    def _covers(W: sp.csr_matrix, M: np.ndarray | sp.csr_matrix) -> bool:
+        """Whether W (no stored zeros) is non-zero wherever M is."""
+        if not sp.issparse(M):
+            M = sp.csr_matrix(M)
+        if np.array_equal(M.indptr, W.indptr) and np.array_equal(M.indices, W.indices):
+            return True
+        ones = np.ones(W.nnz, dtype=bool)
+        both = M.multiply(sp.csr_matrix((ones, W.indices, W.indptr), shape=W.shape))
+        return np.count_nonzero(both.data) == np.count_nonzero(M.data)
 
     def _data(
         self,
