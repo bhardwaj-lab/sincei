@@ -160,8 +160,31 @@ class _Data:
     ) -> torch.Tensor:
         if cols is not None:
             Xc = Xc[:, cols.cpu().numpy()]
-        Xc = Xc.toarray() if sp.issparse(Xc) else np.asarray(Xc)
-        return torch.from_numpy(Xc).to(self.device, self.dtype)
+        if sp.issparse(Xc):
+            return self._scatter(self._coords(Xc), self._send(Xc.data), Xc.shape)
+        return torch.from_numpy(np.asarray(Xc)).to(self.device, self.dtype)
+
+    def _send(self, values: np.ndarray) -> torch.Tensor:
+        """Values on the device; cast first, so that float64 is never transferred."""
+        return torch.from_numpy(np.asarray(values)).to(self.dtype).to(self.device)
+
+    def _coords(self, Xc: sp.csr_matrix) -> torch.Tensor:
+        """(2, nnz) row and column indices, expanded on the device from the CSR arrays:
+        4 bytes per non-zero are transferred instead of 16."""
+        assert Xc.has_canonical_format, "rows must be sorted, without duplicates"
+        n_row = torch.from_numpy(np.diff(Xc.indptr).astype(np.int64)).to(self.device)
+        col = torch.from_numpy(Xc.indices.astype(np.int32, copy=False)).to(self.device)
+        row = torch.repeat_interleave(
+            torch.arange(Xc.shape[0], device=self.device), n_row, output_size=Xc.nnz
+        )
+        return torch.stack([row, col.long()])
+
+    def _scatter(
+        self, coords: torch.Tensor, values: torch.Tensor, shape: tuple[int, int]
+    ) -> torch.Tensor:
+        out = torch.zeros(shape, device=self.device, dtype=self.dtype)
+        out[coords[0], coords[1]] = values
+        return out
 
     def chunks(self, idx: np.ndarray) -> list[np.ndarray]:
         return [idx[s : s + self.chunk] for s in range(0, len(idx), self.chunk)]
@@ -193,7 +216,12 @@ class _Data:
             # Delta has the sparsity pattern of X: store its values with X's indices
             X, step = self.mem, MAX_CHUNK_ENTRIES
             vals = [
-                self._delta_values(X.data[s : s + step], X.indices[s : s + step]).cpu()
+                self._delta_values(
+                    self._send(X.data[s : s + step]),
+                    torch.from_numpy(X.indices[s : s + step].astype(np.int64)).to(
+                        self.device
+                    ),
+                ).cpu()
                 for s in range(0, X.nnz, step)
             ]
             vals = torch.cat(vals).numpy() if vals else np.zeros(0)
@@ -207,24 +235,17 @@ class _Data:
                 for i in self.chunks(np.arange(self.n))
             ])
 
-    def _delta_values(self, data: np.ndarray, cols: np.ndarray) -> torch.Tensor:
-        cols = torch.from_numpy(cols.astype(np.int64)).to(self.device)
-        vals = torch.from_numpy(np.asarray(data)).to(self.device, self.dtype)
+    def _delta_values(self, vals: torch.Tensor, cols: torch.Tensor) -> torch.Tensor:
         return self.family.subset_features(cols).invert_g(vals) - self.theta0[cols]
 
-    def _to_torch_sparse(self, Xc: sp.csr_matrix, values: torch.Tensor) -> torch.Tensor:
+    def _to_torch_sparse(
+        self, coords: torch.Tensor, values: torch.Tensor, shape: tuple[int, int]
+    ) -> torch.Tensor:
         """COO from canonical CSR is already coalesced: skipping coalesce() makes
         build + forward + backward ~1.8x faster (torch CSR is slower: its backward
         transposes)."""
-        assert Xc.has_canonical_format, "rows must be sorted, without duplicates"
-        rows = np.repeat(np.arange(Xc.shape[0], dtype=np.int64), np.diff(Xc.indptr))
-        idx = torch.from_numpy(np.vstack([rows, Xc.indices.astype(np.int64)]))
         return torch.sparse_coo_tensor(
-            idx.to(self.device),
-            values,
-            Xc.shape,
-            check_invariants=False,
-            is_coalesced=True,
+            coords, values, shape, check_invariants=False, is_coalesced=True
         )
 
     def batch(
@@ -236,25 +257,33 @@ class _Data:
             b.o = torch.as_tensor(
                 np.log(self.s[self.cells[idx]]), device=self.device, dtype=self.dtype
             )
-        if need_X:
-            b.X = self.dense(Xc, cols)
         if self.W is not None:
             Wc = self.W[idx]
-            b.obs = self._to_torch_sparse(
-                Wc, torch.ones(Wc.nnz, device=self.device, dtype=self.dtype)
-            )
+            at = self._coords(Wc)
+            ones = torch.ones(Wc.nnz, device=self.device, dtype=self.dtype)
+            b.obs = self._to_torch_sparse(at, ones, Wc.shape)
             if need_X:
-                b.w = self.dense(Wc, cols)
-        if self.sparse:
-            if self.cache is not None:
-                D = self.cache[idx]
-                vals = torch.from_numpy(D.data).to(self.device, self.dtype)
-                b.delta = self._to_torch_sparse(D, vals)
-            else:
-                b.delta = self._to_torch_sparse(
-                    Xc, self._delta_values(Xc.data, Xc.indices)
+                b.w = (
+                    self._scatter(at, self._send(Wc.data), Wc.shape)
+                    if cols is None
+                    else self.dense(Wc, cols)
                 )
-        elif self.cache is not None:
+        if self.sparse:  # X and Delta share their indices: sent once
+            at = self._coords(Xc)
+            full_X = need_X and cols is None
+            x = self._send(Xc.data) if full_X or self.cache is None else None
+            if need_X:
+                b.X = self._scatter(at, x, Xc.shape) if full_X else self.dense(Xc, cols)
+            vals = (
+                self._send(self.cache[idx].data)
+                if self.cache is not None
+                else self._delta_values(x, at[1])
+            )
+            b.delta = self._to_torch_sparse(at, vals, Xc.shape)
+            return b
+        if need_X:
+            b.X = self.dense(Xc, cols)
+        if self.cache is not None:
             b.theta = self.cache[torch.from_numpy(idx)].to(self.device)
         else:
             b.theta = self.family.invert_g(
